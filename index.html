@@ -3,39 +3,43 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#191614" />
+  <meta name="theme-color" content="#261917" />
   <title>Vanilla’s Collection</title>
   <style>
     :root {
-      --bg: #f8f4ee;
+      --bg: #fbf6f4;
       --surface: #ffffff;
-      --ink: #191614;
-      --muted: #6c6258;
-      --accent: #b48346;
-      --accent-soft: #f3e8d8;
-      --border: #e7ddd0;
-      --wa: #1b8a4b;
+      --ink: #261917;
+      --muted: #75615c;
+      --accent: #c58b6b;
+      --accent-deep: #9c6244;
+      --accent-soft: #f6e7e0;
+      --border: #ecdcd4;
+      --wa: #1c8c52;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--ink);
-      padding-bottom: 96px;
+      padding-bottom: 98px;
     }
     header {
       position: sticky; top: 0; z-index: 20;
-      background: rgba(248, 244, 238, 0.94);
-      backdrop-filter: blur(10px);
+      background: rgba(251, 246, 244, 0.94);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: 13px 16px;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .brand {
       font-weight: 800; letter-spacing: 0.06em; font-size: 0.98rem;
-      display: flex; flex-direction: column; line-height: 1.1;
+      display: flex; flex-direction: column; line-height: 1.15;
     }
-    .brand span { font-size: 0.68rem; font-weight: 600; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+    .brand span {
+      font-size: 0.66rem; font-weight: 700; color: var(--accent-deep);
+      letter-spacing: 0.12em; text-transform: uppercase;
+    }
     .header-actions { display: flex; gap: 8px; align-items: center; }
     .ghost-btn {
       border: 1px solid var(--border); background: var(--surface); color: var(--ink);
@@ -47,29 +51,35 @@
     }
     .hero {
       margin: 14px 16px 12px;
-      padding: 24px 18px;
-      border-radius: 20px;
-      background: linear-gradient(145deg, #211c18 0%, #3a2d21 100%);
+      padding: 26px 18px;
+      border-radius: 22px;
+      background: linear-gradient(140deg, #261917 0%, #583830 58%, #9c6244 100%);
       color: #fff;
+      box-shadow: 0 12px 28px rgba(38, 25, 23, 0.14);
     }
     .tag {
-      display: inline-block; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
-      background: rgba(255,255,255,0.14); padding: 5px 10px; border-radius: 999px; margin-bottom: 10px;
+      display: inline-block; font-size: 0.72rem; letter-spacing: 0.09em; text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 11px; border-radius: 999px; margin-bottom: 10px;
     }
-    .hero h1 { font-size: 1.65rem; line-height: 1.18; margin-bottom: 8px; }
-    .hero p { color: rgba(255,255,255,0.82); font-size: 0.92rem; line-height: 1.45; }
+    .hero h1 { font-size: 1.68rem; line-height: 1.18; margin-bottom: 8px; }
+    .hero p { color: rgba(255,255,255,0.88); font-size: 0.92rem; line-height: 1.48; }
     .search-wrap { padding: 0 16px 10px; }
     .search {
-      width: 100%; padding: 11px 14px; border-radius: 12px;
+      width: 100%; padding: 12px 14px; border-radius: 13px;
       border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-size: 0.94rem;
+      outline: none;
     }
+    .search:focus, .field:focus { border-color: var(--accent); }
     .chips { display: flex; gap: 8px; padding: 0 16px 14px; overflow-x: auto; }
     .chip {
       border: 1px solid var(--border); background: var(--surface); color: var(--ink);
-      padding: 7px 13px; border-radius: 999px; font-size: 0.84rem; font-weight: 600;
+      padding: 7px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 600;
       white-space: nowrap; cursor: pointer;
     }
-    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .chip.active {
+      background: var(--accent-deep); border-color: var(--accent-deep); color: #fff;
+    }
     .grid {
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px; padding: 0 16px;
@@ -79,33 +89,34 @@
     }
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+      border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 4px 14px rgba(38, 25, 23, 0.04);
     }
     .thumb {
       aspect-ratio: 4 / 5; background: var(--accent-soft);
       display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
     .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .placeholder { color: var(--muted); font-size: 0.8rem; font-weight: 600; text-align: center; padding: 12px; }
+    .placeholder { color: var(--accent-deep); font-size: 0.8rem; font-weight: 700; text-align: center; padding: 12px; }
     .card-body { padding: 11px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
-    .cat { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+    .cat { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
     .title { font-size: 0.94rem; font-weight: 700; line-height: 1.25; }
-    .price { font-size: 0.82rem; font-weight: 700; color: var(--accent); }
+    .price { font-size: 0.82rem; font-weight: 700; color: var(--accent-deep); }
     .add-btn {
-      margin-top: auto; width: 100%; border: 0; border-radius: 10px;
+      margin-top: auto; width: 100%; border: 0; border-radius: 11px;
       padding: 9px; background: var(--ink); color: #fff; font-weight: 700; font-size: 0.85rem; cursor: pointer;
     }
     .drawer {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      position: fixed; inset: 0; background: rgba(38, 25, 23, 0.52);
       display: none; align-items: flex-end; z-index: 40;
     }
     .drawer.open { display: flex; }
     .sheet {
       width: 100%; max-width: 680px; margin: 0 auto; max-height: 88vh; overflow-y: auto;
-      background: var(--surface); border-radius: 22px 22px 0 0; padding: 20px 16px 28px;
+      background: var(--surface); border-radius: 24px 24px 0 0; padding: 20px 16px 28px;
     }
     .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .close-btn { border: 0; background: var(--bg); width: 34px; height: 34px; border-radius: 999px; font-size: 1rem; cursor: pointer; }
+    .close-btn { border: 0; background: var(--accent-soft); color: var(--ink); width: 34px; height: 34px; border-radius: 999px; font-size: 1rem; cursor: pointer; }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
     .qty button, .btn-sm {
       border: 1px solid var(--border); background: var(--bg); color: var(--ink);
@@ -118,19 +129,20 @@
     .btn-dark { background: var(--ink); color: #fff; }
     .btn-wa { background: var(--wa); color: #fff; }
     .field {
-      width: 100%; padding: 11px 12px; border-radius: 11px;
+      width: 100%; padding: 11px 12px; border-radius: 12px;
       border: 1px solid var(--border); background: var(--bg); font-size: 0.93rem; margin-top: 8px;
+      outline: none;
     }
     .notice {
       background: var(--accent-soft); border: 1px solid var(--border); color: var(--ink);
-      padding: 10px 12px; border-radius: 12px; font-size: 0.82rem; line-height: 1.4; margin-bottom: 10px;
+      padding: 10px 12px; border-radius: 12px; font-size: 0.82rem; line-height: 1.45; margin-bottom: 10px;
     }
     .danger { color: #b42318; border-color: #f3c2be; background: #fef3f2; }
     .floating-wa {
       position: fixed; right: 16px; bottom: 16px; z-index: 25;
       background: var(--wa); color: #fff; text-decoration: none;
       padding: 12px 16px; border-radius: 999px; font-weight: 700; font-size: 0.88rem;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+      box-shadow: 0 10px 24px rgba(38, 25, 23, 0.22);
     }
   </style>
 </head>
@@ -138,320 +150,8 @@
   <header>
     <div class="brand">
       VANILLA’S COLLECTION
-      <span>Preview Storefront</span>
+      <span>Rose &amp; Espresso Edition</span>
     </div>
     <div class="header-actions">
       <button class="ghost-btn" onclick="openDrawer('sellerDrawer')">Seller Login</button>
-      <button class="bag-btn" onclick="openDrawer('bagDrawer')">Bag (<span id="bagCount">0</span>)</button>
-    </div>
-  </header>
-
-  <section class="hero">
-    <div class="tag">Ghana • WhatsApp Orders</div>
-    <h1>Effortless pieces, styled for everyday wear.</h1>
-    <p>Browse the collection, tap items into your bag, and message Vanilla directly for current prices and delivery.</p>
-  </section>
-
-  <div class="search-wrap">
-    <input class="search" id="searchInput" type="search" placeholder="Search items or categories..." oninput="renderGrid()" />
-  </div>
-
-  <div class="chips" id="chipBar"></div>
-  <main class="grid" id="grid"></main>
-
-  <a class="floating-wa" href="https://wa.me/233243863215?text=Hello%20Vanilla%E2%80%99s%20Collection%2C%20I%27d%20like%20to%20check%20available%20items." target="_blank" rel="noopener">
-    Chat on WhatsApp
-  </a>
-
-  <!-- Bag Drawer -->
-  <div class="drawer" id="bagDrawer" onclick="backdropClose(event, 'bagDrawer')">
-    <div class="sheet">
-      <div class="sheet-head">
-        <h2>Your Bag</h2>
-        <button class="close-btn" onclick="closeDrawer('bagDrawer')">✕</button>
-      </div>
-      <div id="bagList"></div>
-      <input class="field" id="customerArea" type="text" placeholder="Delivery area / landmark (optional)" />
-      <button class="btn-main btn-wa" onclick="sendWhatsAppOrder()">Send Inquiry on WhatsApp</button>
-    </div>
-  </div>
-
-  <!-- Seller / Admin Preview Drawer -->
-  <div class="drawer" id="sellerDrawer" onclick="backdropClose(event, 'sellerDrawer')">
-    <div class="sheet">
-      <div class="sheet-head">
-        <h2>Seller Portal (Preview)</h2>
-        <button class="close-btn" onclick="closeDrawer('sellerDrawer')">✕</button>
-      </div>
-
-      <div class="notice">
-        <strong>Backend coming next:</strong> This preview lets you demo account sign-in and photo uploads on one phone. Once we connect the free database, Vanilla’s account and photos will sync to everyone automatically.
-      </div>
-
-      <div id="authBox">
-        <input class="field" id="sellerEmail" type="email" placeholder="Vanilla's email (preview)" />
-        <input class="field" id="sellerPass" type="password" placeholder="Create or enter password" />
-        <button class="btn-main btn-dark" onclick="previewSignIn()">Create Account / Sign In (Preview)</button>
-      </div>
-
-      <div id="adminPanel" style="display:none;">
-        <div class="row" style="padding-top:0;">
-          <div>
-            <div style="font-size:0.76rem;color:var(--muted);">Signed in as</div>
-            <div id="signedEmail" style="font-weight:700;"></div>
-          </div>
-          <button class="btn-sm" onclick="previewSignOut()">Sign Out</button>
-        </div>
-
-        <input class="field" id="itemName" type="text" placeholder="Item name (e.g. Satin Wrap Dress)" />
-        <select class="field" id="itemCat">
-          <option value="Clothing">Clothing</option>
-          <option value="Bags">Bags</option>
-          <option value="Accessories">Accessories</option>
-          <option value="Jewelry">Jewelry</option>
-        </select>
-        <input class="field" id="itemPhoto" type="file" accept="image/*" />
-        <button class="btn-main btn-dark" onclick="addPreviewItem()">Upload &amp; Publish Item</button>
-
-        <div id="sellerItems" style="margin-top:14px;"></div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const WHATSAPP_NUMBER = "233243863215";
-    const CATEGORIES = ["All", "Clothing", "Bags", "Accessories", "Jewelry"];
-    const KEY_ITEMS = "vc_preview_items_v1";
-    const KEY_BAG = "vc_preview_bag_v1";
-    const KEY_SESSION = "vc_preview_seller_v1";
-
-    const STARTER_ITEMS = [
-      { id: 1, name: "Everyday Satin Set", category: "Clothing", img: "" },
-      { id: 2, name: "Structured Mini Tote", category: "Bags", img: "" },
-      { id: 3, name: "Layered Gold Chains", category: "Jewelry", img: "" },
-      { id: 4, name: "Silk Head Scarf", category: "Accessories", img: "" }
-    ];
-
-    let items = loadJson(KEY_ITEMS, STARTER_ITEMS);
-    let bag = loadJson(KEY_BAG, {});
-    let sellerEmail = localStorage.getItem(KEY_SESSION) || "";
-    let activeCat = "All";
-
-    function loadJson(key, fallback) {
-      try {
-        const raw = JSON.parse(localStorage.getItem(key));
-        return raw ?? fallback;
-      } catch {
-        return fallback;
-      }
-    }
-
-    function openDrawer(id) {
-      if (id === "sellerDrawer") syncSellerUI();
-      document.getElementById(id).classList.add("open");
-    }
-    function closeDrawer(id) { document.getElementById(id).classList.remove("open"); }
-    function backdropClose(e, id) { if (e.target.id === id) closeDrawer(id); }
-
-    function renderChips() {
-      const bar = document.getElementById("chipBar");
-      bar.innerHTML = CATEGORIES.map(cat =>
-        `<button class="chip ${cat === activeCat ? "active" : ""}" onclick="setCat('${cat}')">${cat}</button>`
-      ).join("");
-    }
-
-    function setCat(cat) {
-      activeCat = cat;
-      renderChips();
-      renderGrid();
-    }
-
-    function renderGrid() {
-      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const filtered = items.filter(item => {
-        const catOk = activeCat === "All" || item.category === activeCat;
-        const qOk = !q || item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
-        return catOk && qOk;
-      });
-
-      const grid = document.getElementById("grid");
-      if (!filtered.length) {
-        grid.innerHTML = `<p style="color:var(--muted);padding:12px 0;">No items match that search yet.</p>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(item => `
-        <article class="card">
-          <div class="thumb">
-            ${item.img
-              ? `<img src="${item.img}" alt="${escapeHtml(item.name)}" loading="lazy" />`
-              : `<div class="placeholder">Photo slot<br/>${escapeHtml(item.category)}</div>`}
-          </div>
-          <div class="card-body">
-            <div class="cat">${escapeHtml(item.category)}</div>
-            <div class="title">${escapeHtml(item.name)}</div>
-            <div class="price">Price on WhatsApp</div>
-            <button class="add-btn" onclick="addToBag(${item.id})">Add to Bag</button>
-          </div>
-        </article>
-      `).join("");
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    }
-
-    function addToBag(id) {
-      bag[id] = (bag[id] || 0) + 1;
-      localStorage.setItem(KEY_BAG, JSON.stringify(bag));
-      renderBag();
-    }
-
-    function changeQty(id, delta) {
-      const next = (bag[id] || 0) + delta;
-      if (next <= 0) delete bag[id];
-      else bag[id] = next;
-      localStorage.setItem(KEY_BAG, JSON.stringify(bag));
-      renderBag();
-    }
-
-    function renderBag() {
-      const entries = Object.entries(bag);
-      const count = entries.reduce((sum, [, q]) => sum + q, 0);
-      document.getElementById("bagCount").textContent = count;
-
-      const list = document.getElementById("bagList");
-      if (!entries.length) {
-        list.innerHTML = `<p style="color:var(--muted);padding:10px 0;">Your bag is empty.</p>`;
-        return;
-      }
-      list.innerHTML = entries.map(([id, qty]) => {
-        const item = items.find(x => String(x.id) === String(id));
-        if (!item) return "";
-        return `
-          <div class="row">
-            <div>
-              <div style="font-weight:700;">${escapeHtml(item.name)}</div>
-              <div style="font-size:0.8rem;color:var(--muted);">${escapeHtml(item.category)}</div>
-            </div>
-            <div class="qty">
-              <button onclick="changeQty(${item.id}, -1)">-</button>
-              <span style="margin:0 8px;font-weight:700;">${qty}</span>
-              <button onclick="changeQty(${item.id}, 1)">+</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function sendWhatsAppOrder() {
-      const entries = Object.entries(bag);
-      if (!entries.length) return alert("Add at least one item first.");
-      const area = (document.getElementById("customerArea").value || "").trim();
-      const lines = entries.map(([id, qty]) => {
-        const item = items.find(x => String(x.id) === String(id));
-        return item ? `- ${qty}x ${item.name} (${item.category})` : "";
-      }).filter(Boolean);
-
-      const text = [
-        "Hello Vanilla’s Collection, could you share current prices and availability for:",
-        ...lines,
-        area ? `Delivery area: ${area}` : ""
-      ].filter(Boolean).join("\n");
-
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank");
-    }
-
-    function syncSellerUI() {
-      const loggedIn = Boolean(sellerEmail);
-      document.getElementById("authBox").style.display = loggedIn ? "none" : "block";
-      document.getElementById("adminPanel").style.display = loggedIn ? "block" : "none";
-      document.getElementById("signedEmail").textContent = sellerEmail;
-      if (loggedIn) renderSellerItems();
-    }
-
-    function previewSignIn() {
-      const email = (document.getElementById("sellerEmail").value || "").trim();
-      const pass = (document.getElementById("sellerPass").value || "").trim();
-      if (!email || pass.length < 4) return alert("Enter an email and a password (4+ chars).");
-      sellerEmail = email;
-      localStorage.setItem(KEY_SESSION, sellerEmail);
-      syncSellerUI();
-    }
-
-    function previewSignOut() {
-      sellerEmail = "";
-      localStorage.removeItem(KEY_SESSION);
-      syncSellerUI();
-    }
-
-    function compressPhoto(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const maxW = 720;
-            const scale = Math.min(1, maxW / img.width);
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", 0.72));
-          };
-          img.onerror = reject;
-          img.src = reader.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function addPreviewItem() {
-      const name = (document.getElementById("itemName").value || "").trim();
-      const category = document.getElementById("itemCat").value;
-      const fileInput = document.getElementById("itemPhoto");
-      if (!name) return alert("Enter an item name.");
-
-      let img = "";
-      if (fileInput.files && fileInput.files[0]) {
-        img = await compressPhoto(fileInput.files[0]);
-      }
-
-      items.unshift({ id: Date.now(), name, category, img });
-      localStorage.setItem(KEY_ITEMS, JSON.stringify(items));
-      document.getElementById("itemName").value = "";
-      fileInput.value = "";
-      renderGrid();
-      renderSellerItems();
-    }
-
-    function removePreviewItem(id) {
-      items = items.filter(x => x.id !== id);
-      delete bag[id];
-      localStorage.setItem(KEY_ITEMS, JSON.stringify(items));
-      localStorage.setItem(KEY_BAG, JSON.stringify(bag));
-      renderGrid();
-      renderSellerItems();
-      renderBag();
-    }
-
-    function renderSellerItems() {
-      const el = document.getElementById("sellerItems");
-      el.innerHTML = items.map(item => `
-        <div class="row">
-          <div>
-            <div style="font-weight:700;">${escapeHtml(item.name)}</div>
-            <div style="font-size:0.8rem;color:var(--muted);">${escapeHtml(item.category)}</div>
-          </div>
-          <button class="btn-sm danger" onclick="removePreviewItem(${item.id})">Delete</button>
-        </div>
-      `).join("");
-    }
-
-    renderChips();
-    renderGrid();
-    renderBag();
-  </script>
-</body>
-</html>
+      <button class="bag-btn" onclick="openDrawer('bagDrawer')">Bag (<span id
