@@ -27,6 +27,7 @@
     header {
       position: sticky; top: 0; z-index: 20;
       background: rgba(251, 246, 244, 0.96);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 12px 14px;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -51,6 +52,7 @@
       margin: 14px 16px 12px; padding: 24px 18px; border-radius: 22px;
       background: linear-gradient(140deg, #261917 0%, #583830 58%, #9c6244 100%);
       color: #fff;
+      box-shadow: 0 12px 28px rgba(38, 25, 23, 0.14);
     }
     .tag {
       display: inline-block; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase;
@@ -78,6 +80,7 @@
     .card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 4px 14px rgba(38, 25, 23, 0.04);
     }
     .thumb {
       aspect-ratio: 4 / 5; background: var(--accent-soft);
@@ -128,12 +131,14 @@
       position: fixed; right: 16px; bottom: 16px; z-index: 25;
       background: var(--wa); color: #fff; text-decoration: none;
       padding: 12px 16px; border-radius: 999px; font-weight: 700; font-size: 0.88rem;
+      box-shadow: 0 10px 24px rgba(38, 25, 23, 0.22);
     }
     #errBanner {
       display: none; margin: 12px 16px; padding: 12px; border-radius: 12px;
       background: #fef3f2; border: 1px solid #f3c2be; color: #b42318; font-size: 0.85rem;
     }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <header>
@@ -166,6 +171,7 @@
     Chat on WhatsApp
   </a>
 
+  <!-- Bag Drawer -->
   <div class="drawer" id="bagDrawer" onclick="backdropClose(event, 'bagDrawer')">
     <div class="sheet">
       <div class="sheet-head">
@@ -178,21 +184,23 @@
     </div>
   </div>
 
+  <!-- Seller Portal Drawer -->
   <div class="drawer" id="sellerDrawer" onclick="backdropClose(event, 'sellerDrawer')">
     <div class="sheet">
       <div class="sheet-head">
-        <h2>Seller Portal (Preview)</h2>
+        <h2>Seller Portal</h2>
         <button class="close-btn" type="button" onclick="closeDrawer('sellerDrawer')">✕</button>
       </div>
 
       <div class="notice">
-        <strong>Preview mode:</strong> Demo sign-in and photo uploads on this device before wiring the free backend.
+        Sign in or create Vanilla’s seller account to upload photos to Supabase Storage and publish items to the live catalog.
       </div>
 
       <div id="authBox">
-        <input class="field" id="sellerEmail" type="email" placeholder="Vanilla's email (preview)" />
-        <input class="field" id="sellerPass" type="password" placeholder="Create or enter password" />
-        <button class="btn-main btn-dark" type="button" onclick="previewSignIn()">Create Account / Sign In</button>
+        <input class="field" id="sellerEmail" type="email" placeholder="Vanilla's email" />
+        <input class="field" id="sellerPass" type="password" placeholder="Password (6+ chars)" />
+        <button class="btn-main btn-dark" type="button" onclick="signInSeller()">Sign In</button>
+        <button class="ghost-btn" style="width:100%;margin-top:8px;padding:12px;" type="button" onclick="signUpSeller()">Create Seller Account</button>
       </div>
 
       <div id="adminPanel" style="display:none;">
@@ -201,7 +209,7 @@
             <div style="font-size:0.76rem;color:var(--muted);">Signed in as</div>
             <div id="signedEmail" style="font-weight:700;"></div>
           </div>
-          <button class="btn-sm" type="button" onclick="previewSignOut()">Sign Out</button>
+          <button class="btn-sm" type="button" onclick="signOutSeller()">Sign Out</button>
         </div>
 
         <input class="field" id="itemName" type="text" placeholder="Item name (e.g. Satin Wrap Dress)" />
@@ -212,7 +220,7 @@
           <option value="Jewelry">Jewelry</option>
         </select>
         <input class="field" id="itemPhoto" type="file" accept="image/*" />
-        <button class="btn-main btn-dark" type="button" onclick="addPreviewItem()">Upload &amp; Publish Item</button>
+        <button class="btn-main btn-dark" id="publishBtn" type="button" onclick="addLiveItem()">Upload &amp; Publish Item</button>
 
         <div id="sellerItems" style="margin-top:14px;"></div>
       </div>
@@ -220,42 +228,41 @@
   </div>
 
   <script>
-    window.addEventListener("error", function (e) {
-      const b = document.getElementById("errBanner");
-      if (b) { b.style.display = "block"; b.textContent = "Preview error: " + e.message; }
-    });
-
+    const SUPABASE_URL = "https://tcowvmdngonyvjzztwyq.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "Sb_publishable_weYjerDcMjxtuhdi30C3Ng_od2dUD6t";
+    const STORAGE_BUCKET = "product-images";
     const WHATSAPP_NUMBER = "233243863215";
     const CATEGORIES = ["All", "Clothing", "Bags", "Accessories", "Jewelry"];
-    const KEY_ITEMS = "vc_preview_items_v2";
-    const KEY_BAG = "vc_preview_bag_v2";
-    const KEY_SESSION = "vc_preview_seller_v2";
+    const KEY_BAG = "vc_bag_v1";
 
-    const STARTER_ITEMS = [
-      { id: 1, name: "Everyday Satin Set", category: "Clothing", img: "" },
-      { id: 2, name: "Structured Mini Tote", category: "Bags", img: "" },
-      { id: 3, name: "Layered Gold Chains", category: "Jewelry", img: "" },
-      { id: 4, name: "Silk Head Scarf", category: "Accessories", img: "" }
-    ];
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-    let items = loadJson(KEY_ITEMS, STARTER_ITEMS);
-    let bag = loadJson(KEY_BAG, {});
-    let sellerEmail = "";
+    let items = [];
+    let bag = loadBag();
+    let sellerUser = null;
     let activeCat = "All";
 
-    try { sellerEmail = localStorage.getItem(KEY_SESSION) || ""; } catch (_) {}
+    function showError(msg) {
+      const b = document.getElementById("errBanner");
+      if (b) { b.style.display = "block"; b.textContent = msg; }
+    }
 
-    function loadJson(key, fallback) {
+    function clearError() {
+      const b = document.getElementById("errBanner");
+      if (b) { b.style.display = "none"; b.textContent = ""; }
+    }
+
+    function loadBag() {
       try {
-        const raw = JSON.parse(localStorage.getItem(key));
-        return Array.isArray(fallback) ? (Array.isArray(raw) && raw.length ? raw : fallback) : (raw && typeof raw === "object" ? raw : fallback);
+        const raw = JSON.parse(localStorage.getItem(KEY_BAG));
+        return raw && typeof raw === "object" ? raw : {};
       } catch (_) {
-        return fallback;
+        return {};
       }
     }
 
-    function saveJson(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+    function saveBag() {
+      try { localStorage.setItem(KEY_BAG, JSON.stringify(bag)); } catch (_) {}
     }
 
     function esc(str) {
@@ -286,14 +293,14 @@
       });
       const grid = document.getElementById("grid");
       if (!filtered.length) {
-        grid.innerHTML = `<p style="color:var(--muted);padding:12px 0;">No items match that search yet.</p>`;
+        grid.innerHTML = `<p style="color:var(--muted);padding:12px 0;">No items in the catalog yet.</p>`;
         return;
       }
       grid.innerHTML = filtered.map(item => `
         <article class="card">
           <div class="thumb">
-            ${item.img
-              ? `<img src="${item.img}" alt="${esc(item.name)}" loading="lazy" />`
+            ${item.image_url
+              ? `<img src="${esc(item.image_url)}" alt="${esc(item.name)}" loading="lazy" />`
               : `<div class="placeholder">Photo slot<br/>${esc(item.category)}</div>`}
           </div>
           <div class="card-body">
@@ -306,9 +313,25 @@
       `).join("");
     }
 
+    async function fetchProducts() {
+      const { data, error } = await sb
+        .from("products")
+        .select("id, name, category, image_url, created_at")
+        .order("created_at", { ascending: false });
+      if (error) {
+        showError("Could not load catalog: " + error.message);
+        return;
+      }
+      clearError();
+      items = data || [];
+      renderGrid();
+      renderBag();
+      if (sellerUser) renderSellerItems();
+    }
+
     function addToBag(id) {
       bag[id] = (bag[id] || 0) + 1;
-      saveJson(KEY_BAG, bag);
+      saveBag();
       renderBag();
     }
 
@@ -316,7 +339,7 @@
       const next = (bag[id] || 0) + delta;
       if (next <= 0) delete bag[id];
       else bag[id] = next;
-      saveJson(KEY_BAG, bag);
+      saveBag();
       renderBag();
     }
 
@@ -365,25 +388,40 @@
     }
 
     function syncSellerUI() {
-      const loggedIn = Boolean(sellerEmail);
+      const loggedIn = Boolean(sellerUser);
       document.getElementById("authBox").style.display = loggedIn ? "none" : "block";
       document.getElementById("adminPanel").style.display = loggedIn ? "block" : "none";
-      document.getElementById("signedEmail").textContent = sellerEmail;
+      document.getElementById("signedEmail").textContent = sellerUser?.email || "";
       if (loggedIn) renderSellerItems();
     }
 
-    function previewSignIn() {
+    async function signInSeller() {
       const email = (document.getElementById("sellerEmail").value || "").trim();
-      const pass = (document.getElementById("sellerPass").value || "").trim();
-      if (!email || pass.length < 4) return alert("Enter an email and a password (4+ chars).");
-      sellerEmail = email;
-      try { localStorage.setItem(KEY_SESSION, sellerEmail); } catch (_) {}
+      const password = (document.getElementById("sellerPass").value || "").trim();
+      if (!email || !password) return alert("Enter email and password.");
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return alert("Sign in failed: " + error.message);
+      sellerUser = data.user;
       syncSellerUI();
     }
 
-    function previewSignOut() {
-      sellerEmail = "";
-      try { localStorage.removeItem(KEY_SESSION); } catch (_) {}
+    async function signUpSeller() {
+      const email = (document.getElementById("sellerEmail").value || "").trim();
+      const password = (document.getElementById("sellerPass").value || "").trim();
+      if (!email || password.length < 6) return alert("Enter email and a 6+ character password.");
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) return alert("Sign up failed: " + error.message);
+      if (data.session) {
+        sellerUser = data.user;
+        syncSellerUI();
+      } else {
+        alert("Account created. Check email to confirm before signing in.");
+      }
+    }
+
+    async function signOutSeller() {
+      await sb.auth.signOut();
+      sellerUser = null;
       syncSellerUI();
     }
 
@@ -393,13 +431,13 @@
         reader.onload = () => {
           const img = new Image();
           img.onload = () => {
-            const maxW = 720;
+            const maxW = 900;
             const scale = Math.min(1, maxW / img.width);
             const canvas = document.createElement("canvas");
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
             canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", 0.72));
+            canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Compress failed")), "image/jpeg", 0.78);
           };
           img.onerror = reject;
           img.src = reader.result;
@@ -409,31 +447,49 @@
       });
     }
 
-    async function addPreviewItem() {
+    async function addLiveItem() {
+      if (!sellerUser) return alert("Sign in first.");
       const name = (document.getElementById("itemName").value || "").trim();
       const category = document.getElementById("itemCat").value;
       const fileInput = document.getElementById("itemPhoto");
       if (!name) return alert("Enter an item name.");
-      let img = "";
-      if (fileInput.files && fileInput.files[0]) {
-        try { img = await compressPhoto(fileInput.files[0]); } catch (_) {}
+
+      const btn = document.getElementById("publishBtn");
+      btn.disabled = true;
+      btn.textContent = "Uploading...";
+
+      try {
+        let image_url = "";
+        if (fileInput.files && fileInput.files[0]) {
+          const blob = await compressPhoto(fileInput.files[0]);
+          const path = `${sellerUser.id}/${Date.now()}.jpg`;
+          const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(path, blob, { contentType: "image/jpeg" });
+          if (upErr) throw upErr;
+          const { data: pub } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+          image_url = pub.publicUrl;
+        }
+
+        const { error: insErr } = await sb.from("products").insert({ name, category, image_url });
+        if (insErr) throw insErr;
+
+        document.getElementById("itemName").value = "";
+        fileInput.value = "";
+        await fetchProducts();
+      } catch (err) {
+        alert("Publish failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Upload & Publish Item";
       }
-      items.unshift({ id: Date.now(), name, category, img });
-      saveJson(KEY_ITEMS, items);
-      document.getElementById("itemName").value = "";
-      fileInput.value = "";
-      renderGrid();
-      renderSellerItems();
     }
 
-    function removePreviewItem(id) {
-      items = items.filter(x => x.id !== id);
+    async function deleteLiveItem(id) {
+      if (!sellerUser) return;
+      const { error } = await sb.from("products").delete().eq("id", id);
+      if (error) return alert("Delete failed: " + error.message);
       delete bag[id];
-      saveJson(KEY_ITEMS, items);
-      saveJson(KEY_BAG, bag);
-      renderGrid();
-      renderSellerItems();
-      renderBag();
+      saveBag();
+      await fetchProducts();
     }
 
     function renderSellerItems() {
@@ -443,14 +499,24 @@
             <div style="font-weight:700;">${esc(item.name)}</div>
             <div style="font-size:0.8rem;color:var(--muted);">${esc(item.category)}</div>
           </div>
-          <button class="btn-sm danger" type="button" onclick="removePreviewItem(${item.id})">Delete</button>
+          <button class="btn-sm danger" type="button" onclick="deleteLiveItem(${item.id})">Delete</button>
         </div>
       `).join("");
     }
 
+    sb.auth.getSession().then(({ data }) => {
+      sellerUser = data.session?.user || null;
+      syncSellerUI();
+    });
+
+    sb.auth.onAuthStateChange((_event, session) => {
+      sellerUser = session?.user || null;
+      syncSellerUI();
+    });
+
     renderChips();
-    renderGrid();
     renderBag();
+    fetchProducts();
   </script>
 </body>
 </html>
