@@ -143,8 +143,8 @@
       <span>Rose &amp; Espresso</span>
     </div>
     <div class="header-actions">
-      <button class="ghost-btn" type="button" onclick="openDrawer('sellerDrawer')">Seller</button>
-      <button class="bag-btn" type="button" onclick="openDrawer('bagDrawer')">Bag (<span id="bagCount">0</span>)</button>
+      <button class="ghost-btn" id="sellerBtn" type="button">Seller</button>
+      <button class="bag-btn" id="bagBtn" type="button">Bag (<span id="bagCount">0</span>)</button>
     </div>
   </header>
 
@@ -157,7 +157,7 @@
   </section>
 
   <div class="search-wrap">
-    <input class="search" id="searchInput" type="search" placeholder="Search items or categories..." oninput="renderGrid()" />
+    <input class="search" id="searchInput" type="search" placeholder="Search items or categories..." />
   </div>
 
   <div class="chips" id="chipBar"></div>
@@ -167,26 +167,295 @@
     Chat on WhatsApp
   </a>
 
-  <div class="drawer" id="bagDrawer" onclick="backdropClose(event, 'bagDrawer')">
+  <div class="drawer" id="bagDrawer">
     <div class="sheet">
       <div class="sheet-head">
         <h2>Your Bag</h2>
-        <button class="close-btn" type="button" onclick="closeDrawer('bagDrawer')">✕</button>
+        <button class="close-btn" id="closeBagBtn" type="button">✕</button>
       </div>
       <div id="bagList"></div>
       <input class="field" id="customerArea" type="text" placeholder="Delivery area / landmark (optional)" />
-      <button class="btn-main btn-wa" type="button" onclick="sendWhatsAppOrder()">Send Inquiry on WhatsApp</button>
+      <button class="btn-main btn-wa" id="waOrderBtn" type="button">Send Inquiry on WhatsApp</button>
     </div>
   </div>
 
-  <div class="drawer" id="sellerDrawer" onclick="backdropClose(event, 'sellerDrawer')">
+  <div class="drawer" id="sellerDrawer">
     <div class="sheet">
       <div class="sheet-head">
         <h2>Seller Portal</h2>
-        <button class="close-btn" type="button" onclick="closeDrawer('sellerDrawer')">✕</button>
+        <button class="close-btn" id="closeSellerBtn" type="button">✕</button>
       </div>
       <div class="notice">
         Sign in or create Vanilla’s seller account to upload photos to Supabase Storage and publish items to the live catalog.
       </div>
       <div id="authBox">
         <input class="field" id="sellerEmail" type="email" placeholder="Vanilla's email" />
+        <input class="field" id="sellerPass" type="password" placeholder="Password (6+ chars)" />
+        <button class="btn-main btn-dark" id="signInBtn" type="button">Sign In</button>
+        <button class="ghost-btn" id="signUpBtn" style="width:100%;margin-top:8px;padding:12px;" type="button">Create Seller Account</button>
+      </div>
+      <div id="adminPanel" style="display:none;">
+        <div class="row" style="padding-top:0;">
+          <div>
+            <div style="font-size:0.76rem;color:var(--muted);">Signed in as</div>
+            <div id="signedEmail" style="font-weight:700;"></div>
+          </div>
+          <button class="btn-sm" id="signOutBtn" type="button">Sign Out</button>
+        </div>
+        <input class="field" id="itemName" type="text" placeholder="Item name (e.g. Satin Wrap Dress)" />
+        <select class="field" id="itemCat">
+          <option value="Clothing">Clothing</option>
+          <option value="Bags">Bags</option>
+          <option value="Accessories">Accessories</option>
+          <option value="Jewelry">Jewelry</option>
+        </select>
+        <input class="field" id="itemPhoto" type="file" accept="image/*" />
+        <button class="btn-main btn-dark" id="publishBtn" type="button">Upload &amp; Publish Item</button>
+        <div id="sellerItems" style="margin-top:14px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://tcowvmdngonyvjzztwyq.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_weYjerDcMjxtuhdi30C3Ng_od2dUD6t";
+    const STORAGE_BUCKET = "product-images";
+    const WHATSAPP_NUMBER = "233243863215";
+    const CATEGORIES = ["All", "Clothing", "Bags", "Accessories", "Jewelry"];
+    const KEY_BAG = "vc_bag_v1";
+
+    let items = [];
+    let bag = loadBag();
+    let sellerUser = null;
+    let activeCat = "All";
+    let sb = null;
+
+    function showError(msg) {
+      const b = document.getElementById("errBanner");
+      if (b) { b.style.display = "block"; b.textContent = msg; }
+    }
+    function clearError() {
+      const b = document.getElementById("errBanner");
+      if (b) { b.style.display = "none"; b.textContent = ""; }
+    }
+    function loadBag() {
+      try { const r = JSON.parse(localStorage.getItem(KEY_BAG)); return r && typeof r === "object" ? r : {}; }
+      catch (_) { return {}; }
+    }
+    function saveBag() {
+      try { localStorage.setItem(KEY_BAG, JSON.stringify(bag)); } catch (_) {}
+    }
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+    function openDrawer(id) {
+      if (id === "sellerDrawer") syncSellerUI();
+      const el = document.getElementById(id);
+      if (el) el.classList.add("open");
+    }
+    function closeDrawer(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("open");
+    }
+
+    function renderChips() {
+      const bar = document.getElementById("chipBar");
+      bar.innerHTML = CATEGORIES.map(cat =>
+        `<button class="chip ${cat === activeCat ? "active" : ""}" data-cat="${cat}" type="button">${cat}</button>`
+      ).join("");
+      bar.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCat = btn.dataset.cat;
+          renderChips();
+          renderGrid();
+        });
+      });
+    }
+
+    function renderGrid() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const filtered = items.filter(item =>
+        (activeCat === "All" || item.category === activeCat) &&
+        (!q || item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q))
+      );
+      const grid = document.getElementById("grid");
+      if (!filtered.length) {
+        grid.innerHTML = `<p style="color:var(--muted);padding:12px 0;">No items in the catalog yet.</p>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(item => `
+        <article class="card">
+          <div class="thumb">
+            ${item.image_url
+              ? `<img src="${esc(item.image_url)}" alt="${esc(item.name)}" loading="lazy" />`
+              : `<div class="placeholder">Photo slot<br/>${esc(item.category)}</div>`}
+          </div>
+          <div class="card-body">
+            <div class="cat">${esc(item.category)}</div>
+            <div class="title">${esc(item.name)}</div>
+            <div class="price">Price on WhatsApp</div>
+            <button class="add-btn" data-id="${item.id}" type="button">Add to Bag</button>
+          </div>
+        </article>
+      `).join("");
+      grid.querySelectorAll(".add-btn").forEach(btn => {
+        btn.addEventListener("click", () => addToBag(btn.dataset.id));
+      });
+    }
+
+    function addToBag(id) { bag[id] = (bag[id] || 0) + 1; saveBag(); renderBag(); }
+    function changeQty(id, d) {
+      const n = (bag[id] || 0) + d;
+      if (n <= 0) delete bag[id]; else bag[id] = n;
+      saveBag(); renderBag();
+    }
+    function renderBag() {
+      const entries = Object.entries(bag);
+      document.getElementById("bagCount").textContent = String(entries.reduce((s, [, q]) => s + q, 0));
+      const list = document.getElementById("bagList");
+      if (!entries.length) { list.innerHTML = `<p style="color:var(--muted);padding:10px 0;">Your bag is empty.</p>`; return; }
+      list.innerHTML = entries.map(([id, qty]) => {
+        const item = items.find(x => String(x.id) === String(id));
+        if (!item) return "";
+        return `<div class="row"><div><div style="font-weight:700;">${esc(item.name)}</div><div style="font-size:0.8rem;color:var(--muted);">${esc(item.category)}</div></div><div class="qty"><button class="qty-dec" data-id="${item.id}" type="button">-</button><span style="margin:0 8px;font-weight:700;">${qty}</span><button class="qty-inc" data-id="${item.id}" type="button">+</button></div></div>`;
+      }).join("");
+      list.querySelectorAll(".qty-dec").forEach(b => b.addEventListener("click", () => changeQty(b.dataset.id, -1)));
+      list.querySelectorAll(".qty-inc").forEach(b => b.addEventListener("click", () => changeQty(b.dataset.id, 1)));
+    }
+    function sendWhatsAppOrder() {
+      const entries = Object.entries(bag);
+      if (!entries.length) return alert("Add at least one item first.");
+      const area = (document.getElementById("customerArea").value || "").trim();
+      const lines = entries.map(([id, qty]) => {
+        const item = items.find(x => String(x.id) === String(id));
+        return item ? `- ${qty}x ${item.name} (${item.category})` : "";
+      }).filter(Boolean);
+      const text = ["Hello Vanilla’s Collection, could you share current prices and availability for:", ...lines, area ? `Delivery area: ${area}` : ""].filter(Boolean).join("\n");
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank");
+    }
+
+    function syncSellerUI() {
+      const loggedIn = Boolean(sellerUser);
+      document.getElementById("authBox").style.display = loggedIn ? "none" : "block";
+      document.getElementById("adminPanel").style.display = loggedIn ? "block" : "none";
+      document.getElementById("signedEmail").textContent = sellerUser?.email || "";
+      if (loggedIn) renderSellerItems();
+    }
+
+    function compressPhoto(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 900, scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob(b => b ? resolve(b) : reject(new Error("Compress failed")), "image/jpeg", 0.78);
+          };
+          img.onerror = reject; img.src = reader.result;
+        };
+        reader.onerror = reject; reader.readAsDataURL(file);
+      });
+    }
+
+    async function fetchProducts() {
+      if (!sb) { showError("Supabase not connected yet. Check your API key in Supabase."); renderGrid(); return; }
+      const { data, error } = await sb.from("products").select("id, name, category, image_url, created_at").order("created_at", { ascending: false });
+      if (error) { showError("Could not load catalog: " + error.message); renderGrid(); return; }
+      clearError();
+      items = data || [];
+      renderGrid(); renderBag();
+      if (sellerUser) renderSellerItems();
+    }
+
+    function renderSellerItems() {
+      const box = document.getElementById("sellerItems");
+      box.innerHTML = items.map(item =>
+        `<div class="row"><div><div style="font-weight:700;">${esc(item.name)}</div><div style="font-size:0.8rem;color:var(--muted);">${esc(item.category)}</div></div><button class="btn-sm danger del-item" data-id="${item.id}" type="button">Delete</button></div>`
+      ).join("");
+      box.querySelectorAll(".del-item").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!sb || !sellerUser) return;
+          const { error } = await sb.from("products").delete().eq("id", btn.dataset.id);
+          if (error) return alert("Delete failed: " + error.message);
+          delete bag[btn.dataset.id]; saveBag(); await fetchProducts();
+        });
+      });
+    }
+
+    document.getElementById("sellerBtn").addEventListener("click", () => openDrawer("sellerDrawer"));
+    document.getElementById("bagBtn").addEventListener("click", () => openDrawer("bagDrawer"));
+    document.getElementById("closeSellerBtn").addEventListener("click", () => closeDrawer("sellerDrawer"));
+    document.getElementById("closeBagBtn").addEventListener("click", () => closeDrawer("bagDrawer"));
+    document.getElementById("sellerDrawer").addEventListener("click", e => { if (e.target.id === "sellerDrawer") closeDrawer("sellerDrawer"); });
+    document.getElementById("bagDrawer").addEventListener("click", e => { if (e.target.id === "bagDrawer") closeDrawer("bagDrawer"); });
+    document.getElementById("searchInput").addEventListener("input", renderGrid);
+    document.getElementById("waOrderBtn").addEventListener("click", sendWhatsAppOrder);
+
+    document.getElementById("signInBtn").addEventListener("click", async () => {
+      if (!sb) return alert("Supabase not connected yet.");
+      const email = (document.getElementById("sellerEmail").value || "").trim();
+      const password = (document.getElementById("sellerPass").value || "").trim();
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return alert("Sign in failed: " + error.message);
+      sellerUser = data.user; syncSellerUI();
+    });
+
+    document.getElementById("signUpBtn").addEventListener("click", async () => {
+      if (!sb) return alert("Supabase not connected yet.");
+      const email = (document.getElementById("sellerEmail").value || "").trim();
+      const password = (document.getElementById("sellerPass").value || "").trim();
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) return alert("Sign up failed: " + error.message);
+      if (data.session) { sellerUser = data.user; syncSellerUI(); }
+      else alert("Account created. Check email to confirm before signing in.");
+    });
+
+    document.getElementById("signOutBtn").addEventListener("click", async () => {
+      if (sb) await sb.auth.signOut();
+      sellerUser = null; syncSellerUI();
+    });
+
+    document.getElementById("publishBtn").addEventListener("click", async () => {
+      if (!sb || !sellerUser) return alert("Sign in first.");
+      const name = (document.getElementById("itemName").value || "").trim();
+      const category = document.getElementById("itemCat").value;
+      const fileInput = document.getElementById("itemPhoto");
+      if (!name) return alert("Enter an item name.");
+      const btn = document.getElementById("publishBtn");
+      btn.disabled = true; btn.textContent = "Uploading...";
+      try {
+        let image_url = "";
+        if (fileInput.files && fileInput.files[0]) {
+          const blob = await compressPhoto(fileInput.files[0]);
+          const path = `${sellerUser.id}/${Date.now()}.jpg`;
+          const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(path, blob, { contentType: "image/jpeg" });
+          if (upErr) throw upErr;
+          image_url = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;
+        }
+        const { error: insErr } = await sb.from("products").insert({ name, category, image_url });
+        if (insErr) throw insErr;
+        document.getElementById("itemName").value = ""; fileInput.value = "";
+        await fetchProducts();
+      } catch (err) { alert("Publish failed: " + err.message); }
+      finally { btn.disabled = false; btn.textContent = "Upload & Publish Item"; }
+    });
+
+    try {
+      if (window.supabase && typeof window.supabase.createClient === "function") {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        sb.auth.getSession().then(({ data }) => { sellerUser = data.session?.user || null; syncSellerUI(); });
+        sb.auth.onAuthStateChange((_e, session) => { sellerUser = session?.user || null; syncSellerUI(); });
+      }
+    } catch (err) {
+      showError("Supabase init failed: " + err.message);
+    }
+
+    renderChips();
+    renderBag();
+    fetchProducts();
+  </script>
+</body>
+</html>
