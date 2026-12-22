@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vanilla’s Collection</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --ink: #1b1815;
+      --muted: #6c6259;
+      --accent: #b6894c;
+      --border: #e6ddd0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(250, 247, 242, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand { font-weight: 700; letter-spacing: 0.04em; font-size: 1.05rem; }
+    .cart-btn {
+      background: var(--ink); color: #fff; border: 0;
+      padding: 9px 14px; border-radius: 999px; font-weight: 600; cursor: pointer;
+    }
+    .hero {
+      padding: 28px 16px 18px;
+      text-align: center;
+    }
+    .hero h1 { font-size: 1.7rem; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 0.95rem; max-width: 440px; margin: 0 auto; }
+    .controls {
+      display: flex; gap: 8px; padding: 0 16px 16px; overflow-x: auto;
+    }
+    .chip {
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      padding: 7px 13px; border-radius: 999px; font-size: 0.85rem; white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 14px; padding: 0 16px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .thumb {
+      aspect-ratio: 4 / 3; background: #efe6d8;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; color: var(--muted); font-size: 0.85rem; padding: 8px; text-align: center;
+    }
+    .card-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .price { font-weight: 700; color: var(--ink); }
+    .add-btn {
+      margin-top: auto; width: 100%; border: 0; border-radius: 10px;
+      padding: 10px; background: var(--ink); color: #fff; font-weight: 600; cursor: pointer;
+    }
+    .drawer {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: none; align-items: flex-end; z-index: 30;
+    }
+    .drawer.open { display: flex; }
+    .sheet {
+      width: 100%; max-height: 80vh; overflow-y: auto;
+      background: var(--surface); border-radius: 20px 20px 0 0; padding: 20px 16px;
+    }
+    .row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px;
+    }
+    .qty-btns button {
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); font-weight: 700; cursor: pointer;
+    }
+    .checkout-btn {
+      width: 100%; margin-top: 16px; padding: 13px; border: 0; border-radius: 12px;
+      background: #1f8f4e; color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">VANILLA’S COLLECTION</div>
+    <button class="cart-btn" onclick="toggleCart(true)">Bag (<span id="bagCount">0</span>)</button>
+  </header>
+
+  <section class="hero">
+    <h1>Curated Everyday Pieces</h1>
+    <p>Tap items to build your bag and send your order directly on WhatsApp.</p>
+  </section>
+
+  <div class="controls" id="filters"></div>
+  <main class="grid" id="grid"></main>
+
+  <div class="drawer" id="drawer" onclick="if(event.target===this)toggleCart(false)">
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h2>Your Bag</h2>
+        <button onclick="toggleCart(false)" style="border:0;background:none;font-size:1.3rem;">✕</button>
+      </div>
+      <div id="bagItems"></div>
+      <div class="row" style="border:0;font-weight:700;font-size:1.05rem;">
+        <span>Total</span>
+        <span id="bagTotal">GHS 0</span>
+      </div>
+      <button class="checkout-btn" onclick="checkoutWhatsApp()">Order on WhatsApp</button>
+    </div>
+  </div>
+
+  <script>
+    const WHATSAPP_NUMBER = "233243863215";
+    const PRODUCTS = [
+      { id: 1, name: "Silk Scarf Set", category: "Accessories", price: 140 },
+      { id: 2, name: "Vanilla Glow Tote", category: "Bags", price: 220 },
+      { id: 3, name: "Satin Lounge Dress", category: "Clothing", price: 310 },
+      { id: 4, name: "Gold Hoop Trio", category: "Jewelry", price: 95 }
+    ];
+    const CATEGORIES = ["All", "Clothing", "Bags", "Accessories", "Jewelry"];
+
+    let activeCategory = "All";
+    let bag = JSON.parse(localStorage.getItem("vanilla_bag") || "{}");
+
+    function formatPrice(n) { return "GHS " + n.toLocaleString(); }
+
+    function renderFilters() {
+      const el = document.getElementById("filters");
+      el.innerHTML = CATEGORIES.map(cat =>
+        `<button class="chip ${cat === activeCategory ? "active" : ""}" onclick="setCat('${cat}')">${cat}</button>`
+      ).join("");
+    }
+
+    function setCat(cat) { activeCategory = cat; renderFilters(); renderGrid(); }
+
+    function renderGrid() {
+      const grid = document.getElementById("grid");
+      const items = activeCategory === "All" ? PRODUCTS : PRODUCTS.filter(p => p.category === activeCategory);
+      grid.innerHTML = items.map(p => `
+        <article class="card">
+          <div class="thumb">${p.name}</div>
+          <div class="card-body">
+            <div style="font-weight:600;font-size:0.95rem;">${p.name}</div>
+            <div class="price">${formatPrice(p.price)}</div>
+            <button class="add-btn" onclick="addItem(${p.id})">Add to Bag</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function addItem(id) {
+      bag[id] = (bag[id] || 0) + 1;
+      saveAndRender();
+    }
+
+    function changeQty(id, delta) {
+      const next = (bag[id] || 0) + delta;
+      if (next <= 0) delete bag[id];
+      else bag[id] = next;
+      saveAndRender();
+    }
+
+    function saveAndRender() {
+      localStorage.setItem("vanilla_bag", JSON.stringify(bag));
+      const count = Object.values(bag).reduce((a, b) => a + b, 0);
+      document.getElementById("bagCount").textContent = count;
+
+      const list = document.getElementById("bagItems");
+      let total = 0;
+      const rows = Object.entries(bag).map(([id, qty]) => {
+        const p = PRODUCTS.find(x => x.id === Number(id));
+        if (!p) return "";
+        total += p.price * qty;
+        return `
+          <div class="row">
+            <div>
+              <div style="font-weight:600;">${p.name}</div>
+              <div style="color:var(--muted);font-size:0.85rem;">${formatPrice(p.price)} each</div>
+            </div>
+            <div class="qty-btns">
+              <button onclick="changeQty(${p.id}, -1)">-</button>
+              <span style="margin:0 8px;">${qty}</span>
+              <button onclick="changeQty(${p.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      });
+      list.innerHTML = rows.length ? rows.join("") : `<p style="color:var(--muted);padding:12px 0;">Your bag is empty.</p>`;
+      document.getElementById("bagTotal").textContent = formatPrice(total);
+    }
+
+    function toggleCart(open) {
+      document.getElementById("drawer").classList.toggle("open", open);
+    }
+
+    function checkoutWhatsApp() {
+      const entries = Object.entries(bag);
+      if (!entries.length) return;
+      let total = 0;
+      const lines = entries.map(([id, qty]) => {
+        const p = PRODUCTS.find(x => x.id === Number(id));
+        total += p.price * qty;
+        return `- ${qty}x ${p.name} (${formatPrice(p.price * qty)})`;
+      });
+      const msg = encodeURIComponent(
+        `Hello Vanilla’s Collection, I’d like to order:\n${lines.join("\n")}\nTotal: ${formatPrice(total)}`
+      );
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, "_blank");
+    }
+
+    renderFilters();
+    renderGrid();
+    saveAndRender();
+  </script>
+</body>
+</html>
