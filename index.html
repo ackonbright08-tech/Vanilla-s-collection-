@@ -3,520 +3,1050 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#3b2621" />
-  <title>Vanilla's Collection — Rose & Espresso</title>
+  <title>Vanilla's Collection — Rose &amp; Espresso</title>
+  <meta name="theme-color" content="#2a1a16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    const manifestData = {
+      name: "Vanilla's Collection",
+      short_name: "Vanilla's",
+      start_url: "/",
+      display: "standalone",
+      background_color: "#f9f3ef",
+      theme_color: "#2a1a16",
+      description: "Curated boutique fashion — order directly on WhatsApp.",
+      icons: [
+        {
+          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%232a1a16'/%3E%3Ctext x='96' y='124' font-family='Georgia,serif' font-size='100' fill='%23f6e4dc' text-anchor='middle'%3EV%3C/text%3E%3C/svg%3E",
+          sizes: "192x192",
+          type: "image/svg+xml"
+        }
+      ]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(link);
+  </script>
   <style>
-    * { -webkit-tap-highlight-color: transparent; }
-    body { background-color: #faf4f1; color: #2a1a16; font-family: system-ui, -apple-system, sans-serif; }
+    :root {
+      --bg: #f9f3ef;
+      --surface: #ffffff;
+      --espresso: #2a1a16;
+      --cocoa: #5c3a2e;
+      --rose: #9b6b57;
+      --blush: #f2e8e3;
+      --border: #e3d2ca;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--espresso);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-serif-brand { font-family: 'Cormorant Garamond', Georgia, serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .live-dot { animation: pulseDot 1.8s infinite ease-in-out; }
+    .sheet-enter { animation: slideUp 0.24s cubic-bezier(.16,1,.3,1); }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen pb-24">
 
-  <!-- Header -->
-  <header class="sticky top-0 z-30 bg-[#faf4f1]/95 backdrop-blur border-b border-[#e8d9d2]">
-    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
-      <div>
-        <h1 class="text-sm font-extrabold tracking-widest uppercase text-[#2a1a16]">Vanilla's Collection</h1>
-        <p class="text-[10px] tracking-[0.2em] uppercase text-[#8a6a5e]">Rose &amp; Espresso</p>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="open-seller-btn" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#d6c2b9] bg-white text-[#3b2621] active:scale-95 transition">
-          Seller
-        </button>
-        <button id="open-bag-btn" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#2a1a16] text-[#faf4f1] active:scale-95 transition">
-          Bag (<span id="bag-count">0</span>)
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-lg w-full mx-auto px-4 pt-4 pb-24 flex-1">
-    <!-- Error Banner -->
-    <div id="catalog-error" class="hidden mb-4 p-3 rounded-xl bg-[#fceae8] border border-[#f2c4be] text-[#8b2c24] text-xs font-medium"></div>
-
-    <!-- Hero -->
-    <section class="rounded-3xl p-6 mb-5 text-[#faf4f1] shadow-md" style="background: linear-gradient(135deg, #2a1a16 0%, #6b4335 60%, #9b6b57 100%);">
-      <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-[10px] font-semibold tracking-widest uppercase mb-3">
-        Ghana • WhatsApp Orders
-      </span>
-      <h2 class="text-2xl font-bold leading-tight mb-2">Effortless pieces, styled for everyday wear.</h2>
-      <p class="text-xs text-[#f0e4de]/90 leading-relaxed">
-        Browse the collection, tap items into your bag, and message Vanilla directly for current prices and delivery.
-      </p>
-    </section>
-
-    <!-- Search -->
-    <div class="mb-3">
-      <input
-        id="search-input"
-        type="text"
-        placeholder="Search items or categories..."
-        class="w-full px-4 py-3 rounded-2xl bg-white border border-[#e3d2ca] text-sm text-[#2a1a16] placeholder-[#9c8278] focus:outline-none focus:border-[#7a4f3f]"
-      />
-    </div>
-
-    <!-- Category Pills -->
-    <div id="category-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-3 mb-2">
-      <button data-cat="All" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-[#2a1a16] text-white">All</button>
-      <button data-cat="Clothing" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white border border-[#e3d2ca] text-[#3b2621]">Clothing</button>
-      <button data-cat="Bags" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white border border-[#e3d2ca] text-[#3b2621]">Bags</button>
-      <button data-cat="Accessories" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white border border-[#e3d2ca] text-[#3b2621]">Accessories</button>
-      <button data-cat="Jewelry" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white border border-[#e3d2ca] text-[#3b2621]">Jewelry</button>
-      <button data-cat="Shoes" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white border border-[#e3d2ca] text-[#3b2621]">Shoes</button>
-    </div>
-
-    <!-- Product Grid -->
-    <div id="product-grid" class="grid grid-cols-2 gap-3"></div>
-    <div id="empty-state" class="hidden py-10 text-center text-sm text-[#7a5d54]">
-      No items in the catalog yet.
-    </div>
-  </main>
-
-  <!-- Floating WhatsApp Button -->
-  <a
-    href="https://wa.me/233243863215?text=Hi%20Vanilla%2C%20I'd%20love%20to%20inquire%20about%20your%20collection!"
-    target="_blank"
-    rel="noopener noreferrer"
-    class="fixed bottom-5 right-4 z-30 px-5 py-3 rounded-full bg-[#1e8e4e] text-white text-xs font-bold shadow-lg active:scale-95 transition"
-  >
-    Chat on WhatsApp
-  </a>
-
-  <!-- Bag Modal -->
-  <div id="bag-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center">
-    <div class="w-full max-w-lg bg-[#faf4f1] rounded-t-3xl sm:rounded-3xl p-5 max-h-[85vh] flex flex-col">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-bold text-[#2a1a16]">Your Bag</h3>
-        <button id="close-bag-btn" class="text-xs font-semibold px-3 py-1 rounded-full bg-white border border-[#e3d2ca]">Close</button>
-      </div>
-      <div id="bag-items" class="space-y-3 overflow-y-auto flex-1 pr-1"></div>
-      <div class="pt-4 mt-4 border-t border-[#e3d2ca] space-y-3">
-        <input
-          id="delivery-area"
-          type="text"
-          placeholder="Your delivery area (e.g. East Legon, Madina)"
-          class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#e3d2ca] text-xs focus:outline-none focus:border-[#7a4f3f]"
-        />
-        <button id="whatsapp-checkout-btn" class="w-full py-3 rounded-2xl bg-[#1e8e4e] text-white text-sm font-bold active:scale-[0.98] transition">
-          Send Inquiry on WhatsApp
-        </button>
-      </div>
-    </div>
+  <!-- Announcement Bar -->
+  <div id="announcement-bar" class="hidden bg-[#2a1a16] text-[#f6e4dc] text-[11px] font-medium px-4 py-2 flex items-center justify-between gap-2">
+    <p id="announcement-text" class="truncate flex-1 text-center"></p>
+    <button id="dismiss-announcement" aria-label="Dismiss" class="text-[#c9a89a] hover:text-white px-1 text-sm leading-none">&times;</button>
   </div>
 
-  <!-- Seller Modal -->
-  <div id="seller-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center">
-    <div class="w-full max-w-lg bg-[#faf4f1] rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-bold text-[#2a1a16]">Seller Portal</h3>
-        <button id="close-seller-btn" class="text-xs font-semibold px-3 py-1 rounded-full bg-white border border-[#e3d2ca]">Close</button>
+  <!-- Public Storefront -->
+  <div id="storefront-view">
+    <header class="sticky top-0 z-30 bg-[#f9f3ef]/90 backdrop-blur-md border-b border-[#e3d2ca]/70">
+      <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <a href="#" class="min-w-0">
+          <h1 class="text-[15px] font-bold tracking-[0.12em] uppercase text-[#2a1a16] leading-tight truncate">Vanilla's Collection</h1>
+          <p class="text-[10px] tracking-[0.22em] uppercase text-[#9b6b57] font-medium">Rose &amp; Espresso</p>
+        </a>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="open-account-btn" class="px-3 py-1.5 rounded-full bg-white border border-[#e3d2ca] text-xs font-semibold text-[#2a1a16]">
+            <span id="account-btn-label">Account</span>
+          </button>
+          <button id="open-bag-btn" class="px-3.5 py-1.5 rounded-full bg-[#2a1a16] text-[#f9f3ef] text-xs font-semibold">
+            Bag (<span id="bag-count">0</span>)
+          </button>
+        </div>
       </div>
+    </header>
 
-      <!-- Auth View -->
-      <div id="seller-auth-view" class="space-y-3">
-        <p class="text-xs text-[#7a5d54]">Sign in with Vanilla's seller account to add or remove items.</p>
-        <input id="auth-email" type="email" placeholder="Seller email" class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#e3d2ca] text-sm" />
-        <input id="auth-password" type="password" placeholder="Password" class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#e3d2ca] text-sm" />
+    <main class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+      <section class="rounded-3xl p-5 bg-gradient-to-br from-[#3b231c] via-[#5c3a2e] to-[#9b6b57] text-[#fdf7f4] shadow-sm">
+        <p class="text-[10px] uppercase tracking-[0.22em] text-[#e7cbc0] font-semibold mb-1">Curated Boutique</p>
+        <h2 class="font-serif-brand text-3xl font-bold leading-none mb-2">Effortless everyday wear.</h2>
+        <p class="text-xs text-[#f2ded5] leading-relaxed">
+          Browse the collection, tap any item for sizes &amp; details, add to your bag, and message Vanilla directly on WhatsApp.
+        </p>
+      </section>
+
+      <section id="pwa-install-banner" class="hidden rounded-2xl bg-[#2a1a16] text-[#f9f3ef] p-3.5 flex items-center justify-between gap-3 border border-[#4a2f26]">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#9b6b57] to-[#5c3a2e] flex items-center justify-center font-serif-brand text-xl font-bold shrink-0">V</div>
+          <div class="min-w-0">
+            <p class="text-xs font-bold truncate">Install Vanilla's App</p>
+            <p class="text-[10px] text-[#d8bfb4] truncate">Faster browsing &amp; one-tap WhatsApp orders</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="pwa-install-btn" class="px-3 py-1.5 rounded-full bg-[#e6c4b6] text-[#2a1a16] text-[11px] font-bold">Install</button>
+          <button id="pwa-dismiss-btn" class="text-[#c9a89a] px-1 text-base leading-none">&times;</button>
+        </div>
+      </section>
+
+      <section class="rounded-2xl bg-white border border-[#e3d2ca] p-3 shadow-xs">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
+            <span class="text-[11px] font-bold text-[#2a1a16]">Vanilla is active now</span>
+          </div>
+          <span class="text-[10px] text-[#9b6b57] font-medium">Live store activity</span>
+        </div>
+        <div id="live-activity-list" class="space-y-1.5 text-[11px]"></div>
+      </section>
+
+      <section id="featured-section" class="hidden">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-[#5c3a2e]">New Arrivals</h3>
+          <span class="text-[10px] text-[#9b6b57]">Swipe &rarr;</span>
+        </div>
+        <div id="featured-strip" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+      </section>
+
+      <section class="rounded-2xl bg-white border border-[#e3d2ca] p-3 space-y-2.5">
+        <input id="search-input" type="search" placeholder="Search items, styles or categories..."
+          class="w-full px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs text-[#2a1a16] placeholder-[#9c8278] focus:outline-none focus:border-[#7a4f3f]" />
+        <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </section>
+
+      <section>
+        <div id="catalog-loading" class="text-center py-10 text-xs text-[#7a5d54]">Loading collection...</div>
+        <div id="catalog-empty" class="hidden text-center py-10 text-xs text-[#7a5d54] bg-white rounded-2xl border border-[#e3d2ca]">
+          No items match your filter yet.
+        </div>
+        <div id="catalog-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      </section>
+
+      <footer class="pt-6 pb-4 text-center space-y-2 border-t border-[#e3d2ca]/80 mt-6">
+        <p class="font-serif-brand text-xl font-bold text-[#2a1a16]">Vanilla's Collection</p>
+        <p class="text-[11px] text-[#7a5d54]">Rose &amp; Espresso Boutique • Direct WhatsApp Ordering</p>
+        <div class="flex items-center justify-center gap-3 pt-1">
+          <button id="footer-history-btn" class="text-[11px] font-semibold text-[#5c3a2e] underline">My Inquiries</button>
+          <span class="text-[#c9b2a8]">•</span>
+          <a href="https://wa.me/233243863215" target="_blank" class="text-[11px] font-semibold text-[#1f7a44] underline">WhatsApp Us</a>
+        </div>
+      </footer>
+    </main>
+
+    <a id="floating-wa" href="https://wa.me/233243863215" target="_blank"
+      class="fixed bottom-5 right-4 z-20 px-4 py-2.5 rounded-full bg-[#1f8b4c] text-white text-xs font-bold shadow-lg flex items-center gap-2 active:scale-95 transition">
+      <span>Chat on WhatsApp</span>
+    </a>
+  </div>
+
+  <!-- Private Seller & Admin Portal (#seller) -->
+  <div id="seller-view" class="hidden min-h-screen bg-[#f4ece7]">
+    <header class="sticky top-0 z-30 bg-[#2a1a16] text-[#f9f3ef]">
+      <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <button id="open-seller-drawer" class="w-8 h-8 rounded-lg bg-[#3e2822] flex items-center justify-center text-sm" aria-label="Menu">&#9776;</button>
+          <div>
+            <h1 class="text-sm font-bold tracking-wide">Seller Portal</h1>
+            <p id="seller-role-badge" class="text-[10px] text-[#e6c4b6] uppercase tracking-wider">Private Access</p>
+          </div>
+        </div>
+        <button id="view-store-top-btn" class="px-3 py-1.5 rounded-full bg-[#f9f3ef] text-[#2a1a16] text-[11px] font-bold">View Store &nearr;</button>
+      </div>
+    </header>
+
+    <div id="seller-auth-box" class="max-w-md mx-auto px-4 pt-12">
+      <div class="bg-white rounded-3xl p-6 border border-[#e3d2ca] shadow-sm space-y-4">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.2em] text-[#9b6b57] font-bold">Restricted</p>
+          <h2 class="font-serif-brand text-3xl font-bold text-[#2a1a16]">Vanilla's Portal</h2>
+          <p class="text-xs text-[#7a5d54] mt-1">Sign in with an approved admin or seller email.</p>
+        </div>
+        <input id="seller-email" type="email" placeholder="Approved email address"
+          class="w-full px-4 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs focus:outline-none focus:border-[#7a4f3f]" />
+        <input id="seller-password" type="password" placeholder="Password"
+          class="w-full px-4 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs focus:outline-none focus:border-[#7a4f3f]" />
+        <div class="grid grid-cols-2 gap-2">
+          <button id="seller-signin-btn" class="py-2.5 rounded-xl bg-[#2a1a16] text-white text-xs font-bold">Sign In</button>
+          <button id="seller-signup-btn" class="py-2.5 rounded-xl bg-[#f2e8e3] text-[#2a1a16] text-xs font-bold border border-[#e3d2ca]">Create Account</button>
+        </div>
+        <p id="seller-auth-msg" class="text-[11px] text-[#8b2c24] min-h-[16px]"></p>
+      </div>
+    </div>
+
+    <main id="seller-dashboard" class="hidden max-w-3xl mx-auto px-4 py-4 space-y-4">
+      <section class="grid grid-cols-3 gap-2.5">
+        <div class="bg-white rounded-2xl p-3 border border-[#e3d2ca] text-center">
+          <p id="stat-total" class="text-xl font-bold text-[#2a1a16]">0</p>
+          <p class="text-[10px] text-[#9b6b57] font-semibold">Total Items</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3 border border-[#e3d2ca] text-center">
+          <p id="stat-active" class="text-xl font-bold text-emerald-700">0 / 0</p>
+          <p class="text-[10px] text-[#9b6b57] font-semibold">Active / Out</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3 border border-[#e3d2ca] text-center">
+          <p id="stat-top" class="text-xs font-bold text-[#2a1a16] truncate pt-1">—</p>
+          <p class="text-[10px] text-[#9b6b57] font-semibold mt-0.5">Top Bagged</p>
+        </div>
+      </section>
+
+      <section class="bg-white rounded-2xl p-4 border border-[#e3d2ca] space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold text-[#2a1a16]">Top Announcement Bar</h3>
+          <label class="flex items-center gap-1.5 text-[11px] text-[#5c3a2e]">
+            <input id="ann-enabled" type="checkbox" class="accent-[#2a1a16]" /> Show
+          </label>
+        </div>
         <div class="flex gap-2">
-          <button id="sign-in-btn" class="flex-1 py-2.5 rounded-xl bg-[#2a1a16] text-white text-sm font-semibold">Sign In</button>
-          <button id="sign-up-btn" class="flex-1 py-2.5 rounded-xl bg-white border border-[#d6c2b9] text-[#3b2621] text-sm font-semibold">Create Account</button>
+          <input id="ann-input" type="text" placeholder="e.g. Same-day delivery in Accra before 3 PM"
+            class="flex-1 px-3 py-2 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs" />
+          <button id="save-ann-btn" class="px-3.5 py-2 rounded-xl bg-[#2a1a16] text-white text-xs font-semibold shrink-0">Save</button>
         </div>
-        <p id="auth-msg" class="text-xs text-[#8b2c24] hidden"></p>
-      </div>
+      </section>
 
-      <!-- Portal View -->
-      <div id="seller-portal-view" class="hidden space-y-4">
-        <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-[#e3d2ca]">
-          <span id="seller-email-label" class="text-xs font-medium text-[#3b2621] truncate"></span>
-          <button id="sign-out-btn" class="text-xs font-semibold text-[#8b2c24] ml-2">Sign Out</button>
+      <section class="bg-white rounded-3xl p-4 border border-[#e3d2ca] space-y-3">
+        <h3 class="text-sm font-bold text-[#2a1a16]">Add New Item</h3>
+
+        <label id="upload-dropzone" class="block cursor-pointer rounded-2xl border-2 border-dashed border-[#d8c1b6] bg-[#f9f3ef] p-4 text-center relative overflow-hidden">
+          <input id="item-image-input" type="file" accept="image/*" class="hidden" />
+          <div id="upload-placeholder" class="py-3 space-y-1">
+            <p class="text-xs font-bold text-[#5c3a2e]">Tap to upload photo</p>
+            <p class="text-[10px] text-[#9b6b57]">Auto-compressed for fast mobile uploads</p>
+          </div>
+          <img id="upload-preview" class="hidden w-full h-48 object-cover rounded-xl" alt="Preview" />
+        </label>
+        <div class="flex justify-end">
+          <button id="clear-photo-btn" type="button" class="hidden text-[11px] font-semibold text-[#8b2c24] underline">Remove photo</button>
         </div>
 
-        <form id="add-product-form" class="space-y-3">
-          <input id="item-name" type="text" required placeholder="Item name (e.g. Silk Wrap Top)" class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#e3d2ca] text-sm" />
-          <select id="item-category" class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#e3d2ca] text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="item-name" type="text" placeholder="Item name (e.g. Silk Wrap Top)"
+            class="px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs" />
+          <select id="item-category" class="px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs">
             <option value="Clothing">Clothing</option>
             <option value="Bags">Bags</option>
             <option value="Accessories">Accessories</option>
             <option value="Jewelry">Jewelry</option>
             <option value="Shoes">Shoes</option>
           </select>
-
-          <!-- Tap-to-Upload Card -->
-          <div>
-            <input id="product-image-input" type="file" accept="image/*" class="hidden" />
-            <label
-              for="product-image-input"
-              class="flex flex-col items-center justify-center w-full h-44 rounded-2xl border-2 border-dashed border-[#c9a99c] bg-white cursor-pointer overflow-hidden relative"
-            >
-              <div id="upload-placeholder" class="text-center px-4">
-                <p class="text-sm font-semibold text-[#3b2621]">Tap to add product photo</p>
-                <p class="text-[11px] text-[#7a5d54] mt-1">Choose from Gallery or take a picture</p>
-              </div>
-              <img id="upload-preview" alt="Preview" class="hidden w-full h-full object-cover" />
-            </label>
-            <button id="remove-image-btn" type="button" class="hidden mt-1.5 text-xs font-medium text-[#8b4a42] underline">
-              Change or remove photo
-            </button>
-          </div>
-
-          <button id="publish-btn" type="submit" class="w-full py-3 rounded-2xl bg-[#2a1a16] text-white text-sm font-bold active:scale-[0.98] transition">
-            Publish Item
-          </button>
-        </form>
-
-        <div class="pt-3 border-t border-[#e3d2ca]">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-[#7a5d54] mb-2">Manage Items</h4>
-          <div id="seller-items-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
+          <input id="item-price" type="number" step="0.01" placeholder="Price in GHS (optional)"
+            class="px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs" />
+          <select id="item-status" class="px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs">
+            <option value="in_stock">In Stock</option>
+            <option value="low_stock">Low Stock</option>
+            <option value="sold_out">Sold Out</option>
+          </select>
         </div>
+
+        <input id="item-sizes" type="text" placeholder="Sizes (comma-separated, e.g. S, M, L, XL)"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs" />
+        <textarea id="item-desc" rows="2" placeholder="Short description (fabric, fit, notes)..."
+          class="w-full px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs"></textarea>
+
+        <label class="flex items-center gap-2 text-xs text-[#2a1a16]">
+          <input id="item-featured" type="checkbox" class="accent-[#2a1a16]" /> Pin to <strong>New Arrivals</strong> strip
+        </label>
+
+        <button id="publish-item-btn" class="w-full py-3 rounded-xl bg-[#2a1a16] text-white text-xs font-bold">Publish Item</button>
+        <p id="publish-msg" class="text-[11px] text-center text-[#5c3a2e]"></p>
+      </section>
+
+      <section id="admin-team-panel" class="hidden bg-white rounded-3xl p-4 border border-[#d4b0a0] space-y-3">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.18em] text-[#9b6b57] font-bold">Main Admin Only</p>
+          <h3 class="text-sm font-bold text-[#2a1a16]">Team &amp; Backup Sellers</h3>
+          <p class="text-[11px] text-[#7a5d54]">Approve Vanilla or a backup seller email so they can sign in and manage items.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="new-seller-email" type="email" placeholder="Seller email"
+            class="sm:col-span-2 px-3 py-2 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs" />
+          <input id="new-seller-name" type="text" placeholder="Name (e.g. Vanilla)"
+            class="px-3 py-2 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs" />
+        </div>
+        <button id="add-seller-btn" class="w-full py-2.5 rounded-xl bg-[#5c3a2e] text-white text-xs font-bold">Approve Seller Email</button>
+        <div id="team-list" class="space-y-2 pt-1"></div>
+      </section>
+
+      <section class="bg-white rounded-3xl p-4 border border-[#e3d2ca] space-y-3">
+        <h3 class="text-sm font-bold text-[#2a1a16]">Manage Items</h3>
+        <div id="seller-items-list" class="space-y-2.5"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Seller Drawer -->
+  <div id="seller-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px]">
+    <aside class="w-72 max-w-[82vw] h-full bg-white p-5 flex flex-col justify-between shadow-2xl">
+      <div class="space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-[#2a1a16]">Vanilla's Portal</p>
+            <p id="drawer-user-email" class="text-[10px] text-[#9b6b57] truncate max-w-[170px]"></p>
+          </div>
+          <button id="close-seller-drawer" class="text-xl text-[#7a5d54] leading-none">&times;</button>
+        </div>
+        <div class="rounded-2xl p-4 bg-gradient-to-br from-[#2a1a16] to-[#6b4235] text-white space-y-3">
+          <p class="text-[10px] uppercase tracking-wider text-[#e6c4b6]">Your Storefront</p>
+          <p class="font-serif-brand text-xl font-bold leading-none">Vanilla's Collection</p>
+          <div class="flex gap-2">
+            <button id="drawer-view-store" class="flex-1 py-2 rounded-lg bg-white text-[#2a1a16] text-[11px] font-bold">View Store</button>
+            <button id="drawer-copy-link" class="px-3 py-2 rounded-lg bg-white/15 text-white text-[11px] font-bold">Copy Link</button>
+          </div>
+        </div>
+      </div>
+      <button id="seller-signout-btn" class="w-full py-2.5 rounded-xl bg-[#fceae8] text-[#8b2c24] text-xs font-bold">Sign Out</button>
+    </aside>
+  </div>
+
+  <!-- Quick-View Modal -->
+  <div id="quickview-modal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-end sm:items-center justify-center">
+    <div class="sheet-enter bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <span id="qv-category" class="text-[10px] uppercase tracking-[0.16em] font-bold text-[#9b6b57]"></span>
+        <div class="flex items-center gap-2">
+          <button id="qv-share-btn" class="px-2.5 py-1 rounded-full bg-[#f2e8e3] text-[11px] font-semibold text-[#2a1a16]">Share</button>
+          <button id="qv-close-btn" class="w-7 h-7 rounded-full bg-[#f9f3ef] text-[#2a1a16] text-base leading-none">&times;</button>
+        </div>
+      </div>
+      <img id="qv-img" class="w-full h-64 object-cover rounded-2xl bg-[#f2e8e3]" alt="" />
+      <div class="flex items-start justify-between gap-2">
+        <h3 id="qv-name" class="text-lg font-bold text-[#2a1a16] leading-tight"></h3>
+        <span id="qv-price" class="text-sm font-bold text-[#5c3a2e] shrink-0"></span>
+      </div>
+      <p id="qv-desc" class="text-xs text-[#6f554b] leading-relaxed"></p>
+      <div id="qv-sizes-wrap" class="space-y-1.5">
+        <p class="text-[11px] font-bold text-[#2a1a16]">Select Size</p>
+        <div id="qv-sizes" class="flex flex-wrap gap-2"></div>
+      </div>
+      <input id="qv-note" type="text" placeholder="Optional note (e.g. Black color, urgent delivery)"
+        class="w-full px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs" />
+      <button id="qv-action-btn" class="w-full py-3 rounded-xl bg-[#2a1a16] text-white text-xs font-bold">Add to Bag</button>
+    </div>
+  </div>
+
+  <!-- Bag Modal -->
+  <div id="bag-modal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-end sm:items-center justify-center">
+    <div class="sheet-enter bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#2a1a16]">Your Bag</h3>
+        <button id="close-bag-btn" class="w-7 h-7 rounded-full bg-[#f9f3ef] text-base leading-none">&times;</button>
+      </div>
+      <div id="bag-items" class="space-y-2 max-h-48 overflow-y-auto"></div>
+      <div class="space-y-2 pt-2 border-t border-[#e3d2ca]">
+        <input id="buyer-name" type="text" placeholder="Your name" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs" />
+        <input id="buyer-phone" type="tel" placeholder="Your phone number (e.g. 024...)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs" />
+        <select id="delivery-zone" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs">
+          <option value="">Select delivery area (Optional)</option>
+          <option value="East Legon / Shiashie (Same-day Accra)">East Legon / Shiashie — Same-day</option>
+          <option value="Madina / Adenta (Same-day Accra)">Madina / Adenta — Same-day</option>
+          <option value="Spintex / Sakumono (Same-day Accra)">Spintex / Sakumono — Same-day</option>
+          <option value="Osu / Airport / Cantonments (Same-day Accra)">Osu / Airport / Cantonments — Same-day</option>
+          <option value="Kumasi / Takoradi / Nationwide (Courier)">Kumasi / Takoradi / Nationwide</option>
+          <option value="Pickup / Custom Location">Pickup / Custom Location</option>
+        </select>
+        <input id="delivery-area" type="text" placeholder="Exact landmark or area (optional)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs" />
+      </div>
+      <button id="whatsapp-checkout-btn" class="w-full py-3 rounded-xl bg-[#1f8b4c] text-white text-xs font-bold">Send Inquiry on WhatsApp</button>
+    </div>
+  </div>
+
+  <!-- Customer Account Modal -->
+  <div id="account-modal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-end sm:items-center justify-center">
+    <div class="sheet-enter bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#2a1a16]">Customer Account</h3>
+        <button id="close-account-btn" class="w-7 h-7 rounded-full bg-[#f9f3ef] text-base leading-none">&times;</button>
+      </div>
+      <div id="cust-auth-form" class="space-y-2.5">
+        <p class="text-xs text-[#7a5d54]">Sign in to save your details &amp; wishlist across phones.</p>
+        <input id="cust-email" type="email" placeholder="Email address" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs" />
+        <input id="cust-password" type="password" placeholder="Password" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs" />
+        <div class="grid grid-cols-2 gap-2">
+          <button id="cust-signin-btn" class="py-2.5 rounded-xl bg-[#2a1a16] text-white text-xs font-bold">Sign In</button>
+          <button id="cust-signup-btn" class="py-2.5 rounded-xl bg-[#f2e8e3] text-[#2a1a16] text-xs font-bold border border-[#e3d2ca]">Sign Up</button>
+        </div>
+        <p id="cust-auth-msg" class="text-[11px] text-[#8b2c24]"></p>
+      </div>
+      <div id="cust-profile-panel" class="hidden space-y-2.5">
+        <p id="cust-email-label" class="text-[11px] font-semibold text-[#9b6b57]"></p>
+        <input id="prof-name" type="text" placeholder="Full name" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs" />
+        <input id="prof-phone" type="tel" placeholder="Phone number" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs" />
+        <input id="prof-area" type="text" placeholder="Default delivery area" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs" />
+        <button id="save-prof-btn" class="w-full py-2.5 rounded-xl bg-[#2a1a16] text-white text-xs font-bold">Save Profile</button>
+        <button id="cust-signout-btn" class="w-full py-2 rounded-xl bg-[#fceae8] text-[#8b2c24] text-xs font-bold">Sign Out</button>
+        <p id="prof-msg" class="text-[11px] text-center text-emerald-700"></p>
       </div>
     </div>
   </div>
 
-  <script>
-    const SUPABASE_URL = 'https://tcowvmdngonyvjzztwyq.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_weYjerDcMjxtuhdi30C3Ng_od2dUD6t';
-    const WHATSAPP_NUMBER = '233243863215';
-    const BUCKET = 'product-images';
+  <!-- Inquiries History Modal -->
+  <div id="history-modal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-end sm:items-center justify-center">
+    <div class="sheet-enter bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 space-y-3 max-h-[80vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#2a1a16]">My Inquiries</h3>
+        <button id="close-history-btn" class="w-7 h-7 rounded-full bg-[#f9f3ef] text-base leading-none">&times;</button>
+      </div>
+      <div id="history-list" class="space-y-2 text-xs"></div>
+    </div>
+  </div>
 
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  <script>
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    const BUCKET = 'product-images';
+    let WHATSAPP_NUMBER = '233243863215';
+
+    const configReady = SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY.length > 20;
+    const db = configReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
     let products = [];
-    let activeCategory = 'All';
+    let selectedCategory = 'All';
     let bag = JSON.parse(localStorage.getItem('vc_bag') || '[]');
-    let sellerUser = null;
+    let wishlist = JSON.parse(localStorage.getItem('vc_wishlist') || '[]');
+    let inquiries = JSON.parse(localStorage.getItem('vc_inquiries') || '[]');
+    let currentUser = null;
+    let currentSellerRole = null;
+    let selectedFile = null;
+    let qvItem = null;
+    let qvSize = '';
+    let deferredPrompt = null;
 
-    // Elements
-    const grid = document.getElementById('product-grid');
-    const emptyState = document.getElementById('empty-state');
-    const errorBanner = document.getElementById('catalog-error');
-    const searchInput = document.getElementById('search-input');
-    const bagCount = document.getElementById('bag-count');
-
-    const bagModal = document.getElementById('bag-modal');
-    const bagItemsEl = document.getElementById('bag-items');
-    const deliveryArea = document.getElementById('delivery-area');
-
-    const sellerModal = document.getElementById('seller-modal');
-    const authView = document.getElementById('seller-auth-view');
-    const portalView = document.getElementById('seller-portal-view');
-    const authMsg = document.getElementById('auth-msg');
-    const sellerEmailLabel = document.getElementById('seller-email-label');
-    const sellerItemsList = document.getElementById('seller-items-list');
-
-    const fileInput = document.getElementById('product-image-input');
-    const uploadPlaceholder = document.getElementById('upload-placeholder');
-    const uploadPreview = document.getElementById('upload-preview');
-    const removeImageBtn = document.getElementById('remove-image-btn');
-    const publishBtn = document.getElementById('publish-btn');
-
-    function showError(msg) {
-      errorBanner.textContent = msg;
-      errorBanner.classList.remove('hidden');
-    }
-    function clearError() {
-      errorBanner.textContent = '';
-      errorBanner.classList.add('hidden');
+    function isSellerRoute() {
+      return window.location.hash === '#seller' || window.location.pathname.endsWith('/seller');
     }
 
-    function saveBag() {
-      localStorage.setItem('vc_bag', JSON.stringify(bag));
-      const total = bag.reduce((s, i) => s + i.qty, 0);
-      bagCount.textContent = total;
+    function applyRoute() {
+      const seller = isSellerRoute();
+      document.getElementById('storefront-view').classList.toggle('hidden', seller);
+      document.getElementById('seller-view').classList.toggle('hidden', !seller);
+      if (seller) checkSellerAccess();
+    }
+    window.addEventListener('hashchange', applyRoute);
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (!localStorage.getItem('vc_pwa_dismissed')) {
+        document.getElementById('pwa-install-banner').classList.remove('hidden');
+      }
+    });
+    document.getElementById('pwa-install-btn').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('pwa-install-banner').classList.add('hidden');
+    });
+    document.getElementById('pwa-dismiss-btn').addEventListener('click', () => {
+      localStorage.setItem('vc_pwa_dismissed', '1');
+      document.getElementById('pwa-install-banner').classList.add('hidden');
+    });
+
+    function renderLiveActivity() {
+      const sampleItems = products.length ? products.slice(0, 2) : [{ name: 'Silk Wrap Top' }, { name: 'Mini Tote Bag' }];
+      const entries = [
+        { label: `Recent inquiry: ${sampleItems[0].name}`, tag: '4 min ago', color: 'text-emerald-700' },
+        { label: `Dispatched to East Legon`, tag: '18 min ago', color: 'text-[#5c3a2e]' }
+      ];
+      document.getElementById('live-activity-list').innerHTML = entries.map(e => `
+        <div class="flex items-center justify-between bg-[#f9f3ef] rounded-xl px-3 py-2 border border-[#e3d2ca]/70">
+          <span class="font-medium text-[#2a1a16] truncate">${e.label}</span>
+          <span class="${e.color} font-semibold shrink-0 ml-2">${e.tag}</span>
+        </div>
+      `).join('');
+    }
+
+    async function compressImage(file, maxW = 1000, quality = 0.78) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          canvas.toBlob((blob) => {
+            resolve(new File([blob], file.name.replace(/\.\w+$/, '.jpg'), { type: 'image/jpeg' }));
+          }, 'image/jpeg', quality);
+        };
+        img.onerror = () => resolve(file);
+        img.src = url;
+      });
+    }
+
+    async function loadSettings() {
+      if (!db) return;
+      const { data } = await db.from('store_settings').select('*').eq('id', 1).maybeSingle();
+      if (!data) return;
+      if (data.whatsapp_number) WHATSAPP_NUMBER = data.whatsapp_number;
+      document.getElementById('floating-wa').href = `https://wa.me/${WHATSAPP_NUMBER}`;
+      document.getElementById('ann-input').value = data.announcement_text || '';
+      document.getElementById('ann-enabled').checked = !!data.announcement_enabled;
+      if (data.announcement_enabled && data.announcement_text && !sessionStorage.getItem('vc_ann_closed')) {
+        document.getElementById('announcement-text').textContent = data.announcement_text;
+        document.getElementById('announcement-bar').classList.remove('hidden');
+      }
     }
 
     async function loadProducts() {
-      clearError();
-      const { data, error } = await db
-        .from('products')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) {
-        showError('Could not load catalog: ' + error.message);
-        products = [];
-      } else {
-        products = data || [];
+      const loadingEl = document.getElementById('catalog-loading');
+      if (!db) {
+        loadingEl.textContent = 'Add your Supabase URL and anon key at the bottom of index.html to load items.';
+        renderLiveActivity();
+        return;
       }
+      const { data, error } = await db.from('products').select('*').order('created_at', { ascending: false });
+      loadingEl.classList.add('hidden');
+      if (error) { console.error(error); return; }
+      products = data || [];
+      renderCategoryPills();
+      renderFeatured();
       renderCatalog();
+      renderLiveActivity();
       renderSellerItems();
+      renderSellerStats();
+
+      const itemId = new URLSearchParams(window.location.search).get('item');
+      if (itemId) {
+        const found = products.find(p => String(p.id) === String(itemId));
+        if (found) openQuickView(found);
+      }
+    }
+
+    function fmtPrice(p) {
+      return (p.price !== null && p.price !== undefined && p.price !== '') ? `GHS ${Number(p.price).toFixed(2)}` : 'DM for price';
+    }
+
+    function statusBadge(status) {
+      if (status === 'sold_out') return '<span class="px-2 py-0.5 rounded-full bg-[#2a1a16]/90 text-white text-[9px] font-bold">Sold Out</span>';
+      if (status === 'low_stock') return '<span class="px-2 py-0.5 rounded-full bg-amber-600/90 text-white text-[9px] font-bold">Low Stock</span>';
+      return '';
+    }
+
+    function renderCategoryPills() {
+      const cats = ['All', 'Saved', ...new Set(products.map(p => p.category).filter(Boolean))];
+      const wrap = document.getElementById('category-pills');
+      wrap.innerHTML = cats.map(c => {
+        const active = c === selectedCategory;
+        return `<button data-cat="${c}" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition ${active ? 'bg-[#2a1a16] text-white' : 'bg-[#f9f3ef] text-[#5c3a2e] border border-[#e3d2ca]'}">${c === 'Saved' ? '&#9829; Saved' : c}</button>`;
+      }).join('');
+      wrap.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedCategory = btn.dataset.cat;
+          renderCategoryPills();
+          renderCatalog();
+        });
+      });
+    }
+
+    function renderFeatured() {
+      const feat = products.filter(p => p.featured);
+      const sec = document.getElementById('featured-section');
+      const strip = document.getElementById('featured-strip');
+      if (!feat.length) { sec.classList.add('hidden'); return; }
+      sec.classList.remove('hidden');
+      strip.innerHTML = feat.map(p => `
+        <div data-id="${p.id}" class="feat-card w-36 shrink-0 bg-white rounded-2xl border border-[#e3d2ca] overflow-hidden cursor-pointer">
+          <img src="${p.image_url || ''}" class="w-full h-32 object-cover bg-[#f2e8e3]" alt="${p.name}" />
+          <div class="p-2">
+            <p class="text-[11px] font-bold text-[#2a1a16] truncate">${p.name}</p>
+            <p class="text-[10px] font-semibold text-[#9b6b57]">${fmtPrice(p)}</p>
+          </div>
+        </div>
+      `).join('');
+      strip.querySelectorAll('.feat-card').forEach(c => c.addEventListener('click', () => {
+        const p = products.find(x => String(x.id) === c.dataset.id);
+        if (p) openQuickView(p);
+      }));
     }
 
     function renderCatalog() {
-      const q = searchInput.value.trim().toLowerCase();
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
       const filtered = products.filter(p => {
-        const matchCat = activeCategory === 'All' || p.category === activeCategory;
-        const matchQ = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+        const matchCat = selectedCategory === 'All'
+          || (selectedCategory === 'Saved' && wishlist.includes(p.id))
+          || p.category === selectedCategory;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q);
         return matchCat && matchQ;
       });
-
-      grid.innerHTML = '';
-      if (!filtered.length) {
-        emptyState.classList.remove('hidden');
-        return;
-      }
-      emptyState.classList.add('hidden');
-
-      filtered.forEach(p => {
-        const card = document.createElement('div');
-        card.className = 'bg-white rounded-2xl overflow-hidden border border-[#e8d9d2] flex flex-col';
-        const imgHtml = p.image_url
-          ? `<img src="${p.image_url}" alt="${p.name}" class="w-full h-40 object-cover bg-[#f2e8e3]" />`
-          : `<div class="w-full h-40 bg-[#f2e8e3] flex items-center justify-center text-[11px] text-[#9c8278]">No Photo</div>`;
-
-        card.innerHTML = `
-          ${imgHtml}
-          <div class="p-3 flex-1 flex flex-col justify-between gap-2">
-            <div>
-              <span class="text-[10px] font-semibold uppercase tracking-wider text-[#9b6b57]">${p.category}</span>
-              <h3 class="text-sm font-semibold text-[#2a1a16] leading-snug">${p.name}</h3>
+      const grid = document.getElementById('catalog-grid');
+      document.getElementById('catalog-empty').classList.toggle('hidden', filtered.length > 0);
+      grid.innerHTML = filtered.map(p => {
+        const isFav = wishlist.includes(p.id);
+        const sold = p.status === 'sold_out';
+        return `
+        <article class="bg-white rounded-2xl border border-[#e3d2ca] overflow-hidden flex flex-col ${sold ? 'opacity-80' : ''}">
+          <div class="relative cursor-pointer card-img" data-id="${p.id}">
+            <img src="${p.image_url || ''}" alt="${p.name}" class="w-full h-44 object-cover bg-[#f2e8e3]" />
+            <div class="absolute top-2 left-2">${statusBadge(p.status)}</div>
+            <button data-fav="${p.id}" class="fav-btn absolute top-2 right-2 w-7 h-7 rounded-full bg-white/90 flex items-center justify-center text-sm ${isFav ? 'text-rose-600' : 'text-[#9b6b57]'}">${isFav ? '&#9829;' : '&#9825;'}</button>
+          </div>
+          <div class="p-2.5 flex flex-col flex-1 justify-between gap-2">
+            <div class="cursor-pointer card-img" data-id="${p.id}">
+              <p class="text-[9px] uppercase tracking-[0.14em] text-[#9b6b57] font-bold">${p.category}</p>
+              <p class="text-xs font-bold text-[#2a1a16] leading-snug line-clamp-2">${p.name}</p>
+              <p class="text-[11px] font-semibold text-[#5c3a2e] mt-0.5">${fmtPrice(p)}</p>
             </div>
-            <button data-id="${p.id}" class="add-bag-btn w-full py-2 rounded-xl bg-[#2a1a16] text-white text-xs font-semibold active:scale-95 transition">
-              Add to Bag
+            <button data-id="${p.id}" class="card-cta w-full py-2 rounded-xl text-[11px] font-bold ${sold ? 'bg-[#f2e8e3] text-[#5c3a2e]' : 'bg-[#2a1a16] text-white'}">
+              ${sold ? 'Ask for Restock' : 'Add to Bag'}
             </button>
           </div>
-        `;
-        grid.appendChild(card);
-      });
+        </article>`;
+      }).join('');
 
-      grid.querySelectorAll('.add-bag-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const item = products.find(x => String(x.id) === String(btn.dataset.id));
-          if (!item) return;
-          const existing = bag.find(b => String(b.id) === String(item.id));
-          if (existing) existing.qty += 1;
-          else bag.push({ id: item.id, name: item.name, category: item.category, image_url: item.image_url || '', qty: 1 });
-          saveBag();
-          btn.textContent = 'Added!';
-          setTimeout(() => { btn.textContent = 'Add to Bag'; }, 700);
+      grid.querySelectorAll('.card-img').forEach(el => el.addEventListener('click', () => {
+        const p = products.find(x => String(x.id) === el.dataset.id);
+        if (p) openQuickView(p);
+      }));
+      grid.querySelectorAll('.fav-btn').forEach(btn => btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = Number(btn.dataset.fav);
+        wishlist = wishlist.includes(id) ? wishlist.filter(x => x !== id) : [...wishlist, id];
+        localStorage.setItem('vc_wishlist', JSON.stringify(wishlist));
+        renderCatalog();
+        if (db && currentUser) db.from('profiles').upsert({ id: currentUser.id, wishlist, updated_at: new Date().toISOString() });
+      }));
+      grid.querySelectorAll('.card-cta').forEach(btn => btn.addEventListener('click', () => {
+        const p = products.find(x => String(x.id) === btn.dataset.id);
+        if (!p) return;
+        if (p.status === 'sold_out') {
+          const msg = `Hi Vanilla's Collection! Please let me know if "${p.name}" comes back in stock.`;
+          window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+        } else {
+          openQuickView(p);
+        }
+      }));
+    }
+
+    function openQuickView(p) {
+      qvItem = p;
+      const sizes = Array.isArray(p.sizes) && p.sizes.length ? p.sizes : ['One Size'];
+      qvSize = sizes[0];
+      document.getElementById('qv-category').textContent = p.category;
+      document.getElementById('qv-name').textContent = p.name;
+      document.getElementById('qv-price').textContent = fmtPrice(p);
+      document.getElementById('qv-desc').textContent = p.description || 'Message Vanilla directly for styling details and availability.';
+      document.getElementById('qv-img').src = p.image_url || '';
+      document.getElementById('qv-note').value = '';
+
+      const sizesWrap = document.getElementById('qv-sizes');
+      sizesWrap.innerHTML = sizes.map(s => `<button type="button" data-s="${s}" class="qv-size-btn px-3 py-1.5 rounded-full text-xs font-semibold border ${s === qvSize ? 'bg-[#2a1a16] text-white border-[#2a1a16]' : 'bg-[#f9f3ef] text-[#2a1a16] border-[#e3d2ca]'}">${s}</button>`).join('');
+      sizesWrap.querySelectorAll('.qv-size-btn').forEach(btn => btn.addEventListener('click', () => {
+        qvSize = btn.dataset.s;
+        sizesWrap.querySelectorAll('.qv-size-btn').forEach(b => {
+          const on = b.dataset.s === qvSize;
+          b.className = `qv-size-btn px-3 py-1.5 rounded-full text-xs font-semibold border ${on ? 'bg-[#2a1a16] text-white border-[#2a1a16]' : 'bg-[#f9f3ef] text-[#2a1a16] border-[#e3d2ca]'}`;
         });
-      });
+      }));
+
+      document.getElementById('qv-action-btn').textContent = p.status === 'sold_out' ? 'Ask for Restock on WhatsApp' : 'Add to Bag';
+      document.getElementById('quickview-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('qv-close-btn').addEventListener('click', () => document.getElementById('quickview-modal').classList.add('hidden'));
+    document.getElementById('qv-share-btn').addEventListener('click', async () => {
+      if (!qvItem) return;
+      const url = `${window.location.origin}/?item=${qvItem.id}`;
+      if (navigator.share) {
+        try { await navigator.share({ title: qvItem.name, url }); return; } catch {}
+      }
+      await navigator.clipboard.writeText(url);
+      alert('Item link copied!');
+    });
+    document.getElementById('qv-action-btn').addEventListener('click', async () => {
+      if (!qvItem) return;
+      if (qvItem.status === 'sold_out') {
+        const msg = `Hi Vanilla's Collection! Please let me know if "${qvItem.name}" comes back in stock.`;
+        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+        return;
+      }
+      const note = document.getElementById('qv-note').value.trim();
+      const key = `${qvItem.id}|${qvSize}|${note}`;
+      const existing = bag.find(b => b.key === key);
+      if (existing) existing.qty += 1;
+      else bag.push({ key, id: qvItem.id, name: qvItem.name, category: qvItem.category, size: qvSize, note, price: qvItem.price, qty: 1 });
+      saveBag();
+      document.getElementById('quickview-modal').classList.add('hidden');
+      if (db) { try { await db.rpc('increment_bag_count', { product_id: qvItem.id }); } catch {} }
+    });
+
+    function saveBag() {
+      localStorage.setItem('vc_bag', JSON.stringify(bag));
+      document.getElementById('bag-count').textContent = bag.reduce((s, i) => s + i.qty, 0);
+      renderBag();
     }
 
     function renderBag() {
-      bagItemsEl.innerHTML = '';
+      const wrap = document.getElementById('bag-items');
       if (!bag.length) {
-        bagItemsEl.innerHTML = '<p class="text-sm text-center text-[#7a5d54] py-6">Your bag is empty.</p>';
+        wrap.innerHTML = '<p class="text-xs text-[#7a5d54] text-center py-4">Your bag is empty.</p>';
         return;
       }
-      bag.forEach((item, idx) => {
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between gap-3 bg-white p-2.5 rounded-2xl border border-[#e8d9d2]';
-        row.innerHTML = `
-          <div class="flex items-center gap-3 min-w-0">
-            ${item.image_url ? `<img src="${item.image_url}" class="w-12 h-12 rounded-xl object-cover shrink-0" />` : `<div class="w-12 h-12 rounded-xl bg-[#f2e8e3] shrink-0"></div>`}
-            <div class="min-w-0">
-              <p class="text-xs font-semibold text-[#2a1a16] truncate">${item.name}</p>
-              <p class="text-[10px] text-[#9b6b57]">${item.category}</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button data-idx="${idx}" class="dec-btn w-6 h-6 rounded-full bg-[#f2e8e3] text-xs font-bold">-</button>
-            <span class="text-xs font-semibold w-4 text-center">${item.qty}</span>
-            <button data-idx="${idx}" class="inc-btn w-6 h-6 rounded-full bg-[#2a1a16] text-white text-xs font-bold">+</button>
-          </div>
-        `;
-        bagItemsEl.appendChild(row);
-      });
-
-      bagItemsEl.querySelectorAll('.inc-btn').forEach(b => b.addEventListener('click', () => {
-        bag[b.dataset.idx].qty += 1; saveBag(); renderBag();
-      }));
-      bagItemsEl.querySelectorAll('.dec-btn').forEach(b => b.addEventListener('click', () => {
-        const i = Number(b.dataset.idx);
-        bag[i].qty -= 1;
-        if (bag[i].qty <= 0) bag.splice(i, 1);
-        saveBag(); renderBag();
-      }));
-    }
-
-    function renderSellerItems() {
-      sellerItemsList.innerHTML = '';
-      if (!products.length) {
-        sellerItemsList.innerHTML = '<p class="text-xs text-[#7a5d54]">No items published yet.</p>';
-        return;
-      }
-      products.forEach(p => {
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-[#e3d2ca]';
-        row.innerHTML = `
+      wrap.innerHTML = bag.map((i, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-[#f9f3ef] rounded-xl p-2.5 border border-[#e3d2ca]">
           <div class="min-w-0">
-            <p class="text-xs font-semibold text-[#2a1a16] truncate">${p.name}</p>
-            <p class="text-[10px] text-[#9b6b57]">${p.category}</p>
+            <p class="text-xs font-bold text-[#2a1a16] truncate">${i.name} (${i.size})</p>
+            <p class="text-[10px] text-[#9b6b57]">${i.category}${i.note ? ' • ' + i.note : ''} • x${i.qty}</p>
           </div>
-          <button data-id="${p.id}" class="del-item-btn text-xs font-semibold text-[#8b2c24] ml-2">Delete</button>
-        `;
-        sellerItemsList.appendChild(row);
-      });
-
-      sellerItemsList.querySelectorAll('.del-item-btn').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const item = products.find(x => String(x.id) === String(btn.dataset.id));
-          if (!item) return;
-          btn.disabled = true;
-          btn.textContent = '...';
-          const { error } = await db.from('products').delete().eq('id', item.id);
-          if (error) {
-            alert('Delete failed: ' + error.message);
-            btn.disabled = false;
-            btn.textContent = 'Delete';
-            return;
-          }
-          if (item.image_url && item.image_url.includes(`/${BUCKET}/`)) {
-            const path = item.image_url.split(`/${BUCKET}/`)[1];
-            if (path) await db.storage.from(BUCKET).remove([path]);
-          }
-          bag = bag.filter(b => String(b.id) !== String(item.id));
-          saveBag();
-          await loadProducts();
-        });
-      });
+          <button data-idx="${idx}" class="rm-bag text-[11px] font-bold text-[#8b2c24] px-2">Remove</button>
+        </div>
+      `).join('');
+      wrap.querySelectorAll('.rm-bag').forEach(b => b.addEventListener('click', () => {
+        bag.splice(Number(b.dataset.idx), 1);
+        saveBag();
+      }));
     }
 
-    function updateAuthUI() {
-      if (sellerUser) {
-        authView.classList.add('hidden');
-        portalView.classList.remove('hidden');
-        sellerEmailLabel.textContent = sellerUser.email;
-      } else {
-        authView.classList.remove('hidden');
-        portalView.classList.add('hidden');
-      }
-    }
+    const buyerNameEl = document.getElementById('buyer-name');
+    const buyerPhoneEl = document.getElementById('buyer-phone');
+    const deliveryAreaEl = document.getElementById('delivery-area');
+    buyerNameEl.value = localStorage.getItem('vc_buyer_name') || '';
+    buyerPhoneEl.value = localStorage.getItem('vc_buyer_phone') || '';
+    deliveryAreaEl.value = localStorage.getItem('vc_delivery_area') || '';
+    buyerNameEl.addEventListener('input', () => localStorage.setItem('vc_buyer_name', buyerNameEl.value));
+    buyerPhoneEl.addEventListener('input', () => localStorage.setItem('vc_buyer_phone', buyerPhoneEl.value));
+    deliveryAreaEl.addEventListener('input', () => localStorage.setItem('vc_delivery_area', deliveryAreaEl.value));
 
-    function resetPhotoPicker() {
-      fileInput.value = '';
-      uploadPreview.src = '';
-      uploadPreview.classList.add('hidden');
-      uploadPlaceholder.classList.remove('hidden');
-      removeImageBtn.classList.add('hidden');
-    }
-
-    // Event Listeners
-    fileInput.addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      uploadPreview.src = URL.createObjectURL(file);
-      uploadPreview.classList.remove('hidden');
-      uploadPlaceholder.classList.add('hidden');
-      removeImageBtn.classList.remove('hidden');
-    });
-
-    removeImageBtn.addEventListener('click', resetPhotoPicker);
-
-    searchInput.addEventListener('input', renderCatalog);
-
-    document.querySelectorAll('.cat-pill').forEach(pill => {
-      pill.addEventListener('click', () => {
-        activeCategory = pill.dataset.cat;
-        document.querySelectorAll('.cat-pill').forEach(p => {
-          p.className = 'cat-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white border border-[#e3d2ca] text-[#3b2621]';
-        });
-        pill.className = 'cat-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-[#2a1a16] text-white';
-        renderCatalog();
-      });
-    });
-
-    document.getElementById('open-bag-btn').addEventListener('click', () => { renderBag(); bagModal.classList.remove('hidden'); });
-    document.getElementById('close-bag-btn').addEventListener('click', () => bagModal.classList.add('hidden'));
+    document.getElementById('open-bag-btn').addEventListener('click', () => document.getElementById('bag-modal').classList.remove('hidden'));
+    document.getElementById('close-bag-btn').addEventListener('click', () => document.getElementById('bag-modal').classList.add('hidden'));
 
     document.getElementById('whatsapp-checkout-btn').addEventListener('click', () => {
       if (!bag.length) return alert('Add at least one item to your bag first.');
-      const lines = bag.map(i => `• ${i.name} (${i.category}) x${i.qty}`);
-      const area = deliveryArea.value.trim();
-      const msg = `Hi Vanilla's Collection! I'd like to inquire about:\n${lines.join('\n')}${area ? `\nDelivery area: ${area}` : ''}`;
+      const name = buyerNameEl.value.trim();
+      const phone = buyerPhoneEl.value.trim();
+      const zone = document.getElementById('delivery-zone').value;
+      const area = deliveryAreaEl.value.trim();
+      const lines = bag.map(i => `• ${i.name} (Size: ${i.size}${i.note ? ', ' + i.note : ''}) x${i.qty}`);
+      const intro = name ? `Hi Vanilla's Collection! I'm ${name} and I'd like to inquire about:` : `Hi Vanilla's Collection! I'd like to inquire about:`;
+      const meta = [phone ? `Phone: ${phone}` : '', zone ? `Zone: ${zone}` : '', area ? `Landmark/Area: ${area}` : ''].filter(Boolean).join('\n');
+      const msg = `${intro}\n${lines.join('\n')}${meta ? '\n\n' + meta : ''}`;
+      inquiries.unshift({ date: new Date().toLocaleString(), items: lines, area: zone || area || 'Not specified' });
+      localStorage.setItem('vc_inquiries', JSON.stringify(inquiries.slice(0, 15)));
       window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
     });
 
-    document.getElementById('open-seller-btn').addEventListener('click', () => { updateAuthUI(); sellerModal.classList.remove('hidden'); });
-    document.getElementById('close-seller-btn').addEventListener('click', () => sellerModal.classList.add('hidden'));
-
-    document.getElementById('sign-in-btn').addEventListener('click', async () => {
-      authMsg.classList.add('hidden');
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-      const { data, error } = await db.auth.signInWithPassword({ email, password });
-      if (error) {
-        authMsg.textContent = error.message;
-        authMsg.classList.remove('hidden');
-        return;
-      }
-      sellerUser = data.user;
-      updateAuthUI();
+    document.getElementById('footer-history-btn').addEventListener('click', () => {
+      const wrap = document.getElementById('history-list');
+      wrap.innerHTML = inquiries.length
+        ? inquiries.map(q => `<div class="bg-[#f9f3ef] rounded-xl p-2.5 border border-[#e3d2ca]"><p class="text-[10px] font-bold text-[#9b6b57]">${q.date}</p><p class="text-xs text-[#2a1a16] mt-0.5">${q.items.join('<br>')}</p></div>`).join('')
+        : '<p class="text-center text-[#7a5d54] py-4">No inquiries sent yet.</p>';
+      document.getElementById('history-modal').classList.remove('hidden');
     });
+    document.getElementById('close-history-btn').addEventListener('click', () => document.getElementById('history-modal').classList.add('hidden'));
 
-    document.getElementById('sign-up-btn').addEventListener('click', async () => {
-      authMsg.classList.add('hidden');
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-      const { data, error } = await db.auth.signUp({ email, password });
-      if (error) {
-        authMsg.textContent = error.message;
-        authMsg.classList.remove('hidden');
-        return;
+    document.getElementById('open-account-btn').addEventListener('click', () => document.getElementById('account-modal').classList.remove('hidden'));
+    document.getElementById('close-account-btn').addEventListener('click', () => document.getElementById('account-modal').classList.add('hidden'));
+
+    async function syncCustomerProfile() {
+      if (!db) return;
+      const { data: { session } } = await db.auth.getSession();
+      currentUser = session?.user || null;
+      const loggedIn = !!currentUser;
+      document.getElementById('cust-auth-form').classList.toggle('hidden', loggedIn);
+      document.getElementById('cust-profile-panel').classList.toggle('hidden', !loggedIn);
+      document.getElementById('account-btn-label').textContent = loggedIn ? 'Profile' : 'Account';
+      if (!loggedIn) return;
+      document.getElementById('cust-email-label').textContent = currentUser.email;
+      const { data } = await db.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+      if (data) {
+        document.getElementById('prof-name').value = data.full_name || '';
+        document.getElementById('prof-phone').value = data.phone || '';
+        document.getElementById('prof-area').value = data.delivery_area || '';
+        if (data.full_name) buyerNameEl.value = data.full_name;
+        if (data.phone) buyerPhoneEl.value = data.phone;
+        if (data.delivery_area) deliveryAreaEl.value = data.delivery_area;
+        if (Array.isArray(data.wishlist)) {
+          wishlist = [...new Set([...wishlist, ...data.wishlist])];
+          localStorage.setItem('vc_wishlist', JSON.stringify(wishlist));
+          renderCatalog();
+        }
       }
-      authMsg.textContent = data.session ? 'Account created and signed in!' : 'Account created! Check your email to confirm.';
-      authMsg.classList.remove('hidden');
-      if (data.session) {
-        sellerUser = data.user;
-        updateAuthUI();
-      }
+    }
+
+    document.getElementById('cust-signin-btn').addEventListener('click', async () => {
+      if (!db) return;
+      const { error } = await db.auth.signInWithPassword({
+        email: document.getElementById('cust-email').value.trim(),
+        password: document.getElementById('cust-password').value
+      });
+      document.getElementById('cust-auth-msg').textContent = error ? error.message : '';
+      if (!error) syncCustomerProfile();
     });
-
-    document.getElementById('sign-out-btn').addEventListener('click', async () => {
+    document.getElementById('cust-signup-btn').addEventListener('click', async () => {
+      if (!db) return;
+      const { error } = await db.auth.signUp({
+        email: document.getElementById('cust-email').value.trim(),
+        password: document.getElementById('cust-password').value
+      });
+      document.getElementById('cust-auth-msg').textContent = error ? error.message : 'Account created! You can sign in now.';
+      if (!error) syncCustomerProfile();
+    });
+    document.getElementById('save-prof-btn').addEventListener('click', async () => {
+      if (!db || !currentUser) return;
+      const full_name = document.getElementById('prof-name').value.trim();
+      const phone = document.getElementById('prof-phone').value.trim();
+      const delivery_area = document.getElementById('prof-area').value.trim();
+      const { error } = await db.from('profiles').upsert({ id: currentUser.id, full_name, phone, delivery_area, wishlist, updated_at: new Date().toISOString() });
+      document.getElementById('prof-msg').textContent = error ? error.message : 'Saved & synced to Bag!';
+      if (!error) { buyerNameEl.value = full_name; buyerPhoneEl.value = phone; deliveryAreaEl.value = delivery_area; }
+    });
+    document.getElementById('cust-signout-btn').addEventListener('click', async () => {
+      if (!db) return;
       await db.auth.signOut();
-      sellerUser = null;
-      updateAuthUI();
+      syncCustomerProfile();
     });
 
-    document.getElementById('add-product-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!sellerUser) return alert('Please sign in first.');
+    async function checkSellerAccess() {
+      if (!db) {
+        document.getElementById('seller-auth-msg').textContent = 'Add your Supabase URL and anon key first.';
+        return;
+      }
+      const { data: { session } } = await db.auth.getSession();
+      currentUser = session?.user || null;
+      if (!currentUser) {
+        currentSellerRole = null;
+        document.getElementById('seller-auth-box').classList.remove('hidden');
+        document.getElementById('seller-dashboard').classList.add('hidden');
+        return;
+      }
+      const { data: roleRow } = await db.from('seller_roles').select('*').ilike('email', currentUser.email).eq('active', true).maybeSingle();
+      if (!roleRow) {
+        document.getElementById('seller-auth-msg').textContent = 'This email is not approved as a seller. Ask the Main Admin to add it.';
+        document.getElementById('seller-auth-box').classList.remove('hidden');
+        document.getElementById('seller-dashboard').classList.add('hidden');
+        return;
+      }
+      currentSellerRole = roleRow.role;
+      document.getElementById('seller-auth-box').classList.add('hidden');
+      document.getElementById('seller-dashboard').classList.remove('hidden');
+      document.getElementById('seller-role-badge').textContent = currentSellerRole === 'admin' ? 'Main Admin' : 'Co-Seller';
+      document.getElementById('drawer-user-email').textContent = currentUser.email;
+      const isAdmin = currentSellerRole === 'admin';
+      document.getElementById('admin-team-panel').classList.toggle('hidden', !isAdmin);
+      if (isAdmin) loadTeamList();
+      renderSellerItems();
+      renderSellerStats();
+    }
 
+    document.getElementById('seller-signin-btn').addEventListener('click', async () => {
+      if (!db) return;
+      const { error } = await db.auth.signInWithPassword({
+        email: document.getElementById('seller-email').value.trim(),
+        password: document.getElementById('seller-password').value
+      });
+      document.getElementById('seller-auth-msg').textContent = error ? error.message : '';
+      if (!error) checkSellerAccess();
+    });
+    document.getElementById('seller-signup-btn').addEventListener('click', async () => {
+      if (!db) return;
+      const { error } = await db.auth.signUp({
+        email: document.getElementById('seller-email').value.trim(),
+        password: document.getElementById('seller-password').value
+      });
+      document.getElementById('seller-auth-msg').textContent = error ? error.message : 'Account created! If approved by Admin, tap Sign In.';
+    });
+    document.getElementById('seller-signout-btn').addEventListener('click', async () => {
+      if (!db) return;
+      await db.auth.signOut();
+      document.getElementById('seller-drawer-backdrop').classList.add('hidden');
+      checkSellerAccess();
+    });
+
+    document.getElementById('open-seller-drawer').addEventListener('click', () => document.getElementById('seller-drawer-backdrop').classList.remove('hidden'));
+    document.getElementById('close-seller-drawer').addEventListener('click', () => document.getElementById('seller-drawer-backdrop').classList.add('hidden'));
+    document.getElementById('view-store-top-btn').addEventListener('click', () => { window.location.hash = ''; });
+    document.getElementById('drawer-view-store').addEventListener('click', () => { document.getElementById('seller-drawer-backdrop').classList.add('hidden'); window.location.hash = ''; });
+    document.getElementById('drawer-copy-link').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(window.location.origin);
+      alert('Public storefront link copied!');
+    });
+
+    document.getElementById('save-ann-btn').addEventListener('click', async () => {
+      if (!db) return;
+      const announcement_text = document.getElementById('ann-input').value.trim();
+      const announcement_enabled = document.getElementById('ann-enabled').checked;
+      const { error } = await db.from('store_settings').update({ announcement_text, announcement_enabled, updated_at: new Date().toISOString() }).eq('id', 1);
+      alert(error ? error.message : 'Announcement updated!');
+      loadSettings();
+    });
+
+    document.getElementById('item-image-input').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      selectedFile = await compressImage(f);
+      document.getElementById('upload-preview').src = URL.createObjectURL(selectedFile);
+      document.getElementById('upload-preview').classList.remove('hidden');
+      document.getElementById('upload-placeholder').classList.add('hidden');
+      document.getElementById('clear-photo-btn').classList.remove('hidden');
+    });
+    document.getElementById('clear-photo-btn').addEventListener('click', () => {
+      selectedFile = null;
+      document.getElementById('item-image-input').value = '';
+      document.getElementById('upload-preview').classList.add('hidden');
+      document.getElementById('upload-placeholder').classList.remove('hidden');
+      document.getElementById('clear-photo-btn').classList.add('hidden');
+    });
+
+    document.getElementById('publish-item-btn').addEventListener('click', async () => {
+      if (!db) return;
       const name = document.getElementById('item-name').value.trim();
       const category = document.getElementById('item-category').value;
-      const file = fileInput.files?.[0];
+      const priceVal = document.getElementById('item-price').value.trim();
+      const status = document.getElementById('item-status').value;
+      const sizesRaw = document.getElementById('item-sizes').value.trim();
+      const description = document.getElementById('item-desc').value.trim();
+      const featured = document.getElementById('item-featured').checked;
+      const msgEl = document.getElementById('publish-msg');
+      if (!name || !selectedFile) return (msgEl.textContent = 'Please add both a photo and an item name.');
 
-      publishBtn.disabled = true;
-      publishBtn.textContent = 'Uploading...';
+      msgEl.textContent = 'Uploading...';
+      const filePath = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+      const { error: upErr } = await db.storage.from(BUCKET).upload(filePath, selectedFile, { contentType: 'image/jpeg' });
+      if (upErr) return (msgEl.textContent = 'Upload failed: ' + upErr.message);
 
-      try {
-        let image_url = '';
-        if (file) {
-          const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-          const path = `${sellerUser.id}/${Date.now()}.${ext}`;
-          const { error: upErr } = await db.storage.from(BUCKET).upload(path, file, { upsert: false });
-          if (upErr) throw upErr;
-          const { data: pubData } = db.storage.from(BUCKET).getPublicUrl(path);
-          image_url = pubData.publicUrl;
-        }
+      const { data: pub } = db.storage.from(BUCKET).getPublicUrl(filePath);
+      const sizes = sizesRaw ? sizesRaw.split(',').map(s => s.trim()).filter(Boolean) : ['One Size'];
+      const { error: insErr } = await db.from('products').insert({
+        name, category, image_url: pub.publicUrl,
+        price: priceVal ? Number(priceVal) : null,
+        status, sizes, description, featured
+      });
+      if (insErr) return (msgEl.textContent = 'Save failed: ' + insErr.message);
 
-        const { error: insErr } = await db.from('products').insert([{ name, category, image_url }]);
-        if (insErr) throw insErr;
-
-        document.getElementById('item-name').value = '';
-        resetPhotoPicker();
-        await loadProducts();
-        alert('Item published!');
-      } catch (err) {
-        alert('Publish failed: ' + (err.message || err));
-      } finally {
-        publishBtn.disabled = false;
-        publishBtn.textContent = 'Publish Item';
-      }
+      msgEl.textContent = 'Published!';
+      document.getElementById('item-name').value = '';
+      document.getElementById('item-price').value = '';
+      document.getElementById('item-desc').value = '';
+      document.getElementById('item-featured').checked = false;
+      document.getElementById('clear-photo-btn').click();
+      await loadProducts();
     });
 
-    // Init
-    (async () => {
-      saveBag();
-      const { data } = await db.auth.getSession();
-      sellerUser = data.session?.user || null;
-      updateAuthUI();
-      await loadProducts();
-    })();
+    function renderSellerStats() {
+      const total = products.length;
+      const out = products.filter(p => p.status === 'sold_out').length;
+      const top = [...products].sort((a, b) => (b.bag_count || 0) - (a.bag_count || 0))[0];
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-active').textContent = `${total - out} / ${out}`;
+      document.getElementById('stat-top').textContent = (top && top.bag_count > 0) ? top.name : '—';
+    }
+
+    function renderSellerItems() {
+      const wrap = document.getElementById('seller-items-list');
+      if (!products.length) {
+        wrap.innerHTML = '<p class="text-xs text-[#7a5d54]">No items published yet.</p>';
+        return;
+      }
+      wrap.innerHTML = products.map(p => `
+        <div class="flex items-center justify-between gap-2 bg-[#f9f3ef] p-2 rounded-2xl border border-[#e3d2ca]">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img src="${p.image_url || ''}" class="w-12 h-12 rounded-xl object-cover shrink-0 bg-[#e9ddd7]" alt="${p.name}" />
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-[#2a1a16] truncate">${p.name}</p>
+              <p class="text-[10px] text-[#9b6b57]">${p.category} • ${fmtPrice(p)}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button data-toggle="${p.id}" class="tog-status px-2 py-1 rounded-lg text-[10px] font-bold ${p.status === 'sold_out' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+              ${p.status === 'sold_out' ? 'Sold Out' : 'In Stock'}
+            </button>
+            <button data-id="${p.id}" class="del-item px-2 py-1 rounded-lg bg-[#fceae8] text-[10px] font-bold text-[#8b2c24]">Delete</button>
+          </div>
+        </div>
+      `).join('');
+
+      wrap.querySelectorAll('.tog-status').forEach(btn => btn.addEventListener('click', async () => {
+        if (!db) return;
+        const p = products.find(x => String(x.id) === btn.dataset.toggle);
+        if (!p) return;
+        const next = p.status === 'sold_out' ? 'in_stock' : 'sold_out';
+        await db.from('products').update({ status: next }).eq('id', p.id);
+        loadProducts();
+      }));
+
+      wrap.querySelectorAll('.del-item').forEach(btn => btn.addEventListener('click', async () => {
+        if (!db) return;
+        const p = products.find(x => String(x.id) === btn.dataset.id);
+        if (!p || !confirm(`Delete "${p.name}"?`)) return;
+        await db.from('products').delete().eq('id', p.id);
+        if (p.image_url && p.image_url.includes(`/${BUCKET}/`)) {
+          const path = p.image_url.split(`/${BUCKET}/`)[1];
+          if (path) await db.storage.from(BUCKET).remove([path]);
+        }
+        loadProducts();
+      }));
+    }
+
+    async function loadTeamList() {
+      if (!db) return;
+      const { data } = await db.from('seller_roles').select('*').order('created_at', { ascending: true });
+      const wrap = document.getElementById('team-list');
+      wrap.innerHTML = (data || []).map(r => `
+        <div class="flex items-center justify-between bg-[#f9f3ef] px-3 py-2 rounded-xl border border-[#e3d2ca] text-xs">
+          <div class="min-w-0">
+            <p class="font-bold text-[#2a1a16] truncate">${r.display_name || r.email} <span class="text-[10px] uppercase text-[#9b6b57]">(${r.role})</span></p>
+            <p class="text-[10px] text-[#7a5d54] truncate">${r.email}</p>
+          </div>
+          ${r.role !== 'admin' ? `<button data-rid="${r.id}" data-act="${r.active}" class="tog-role px-2 py-1 rounded-lg text-[10px] font-bold ${r.active ? 'bg-[#fceae8] text-[#8b2c24]' : 'bg-emerald-100 text-emerald-800'}">${r.active ? 'Disable' : 'Enable'}</button>` : ''}
+        </div>
+      `).join('');
+      wrap.querySelectorAll('.tog-role').forEach(b => b.addEventListener('click', async () => {
+        await db.from('seller_roles').update({ active: b.dataset.act !== 'true' }).eq('id', b.dataset.rid);
+        loadTeamList();
+      }));
+    }
+
+    document.getElementById('add-seller-btn').addEventListener('click', async () => {
+      if (!db) return;
+      const email = document.getElementById('new-seller-email').value.trim().toLowerCase();
+      const display_name = document.getElementById('new-seller-name').value.trim();
+      if (!email) return alert('Enter an email address.');
+      const { error } = await db.from('seller_roles').upsert({ email, display_name, role: 'seller', active: true, added_by: currentUser?.email || 'admin' }, { onConflict: 'email' });
+      if (error) return alert(error.message);
+      document.getElementById('new-seller-email').value = '';
+      document.getElementById('new-seller-name').value = '';
+      loadTeamList();
+    });
+
+    document.getElementById('search-input').addEventListener('input', renderCatalog);
+    document.getElementById('dismiss-announcement').addEventListener('click', () => {
+      sessionStorage.setItem('vc_ann_closed', '1');
+      document.getElementById('announcement-bar').classList.add('hidden');
+    });
+
+    saveBag();
+    applyRoute();
+    loadSettings();
+    loadProducts();
+    syncCustomerProfile();
   </script>
 </body>
 </html>
