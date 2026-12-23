@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Vanilla's Collection</title>
-  <meta name="theme-color" content="#2a1a16" />
+  <meta name="theme-color" content="#1b2621" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -18,12 +18,12 @@
       short_name: "Vanilla's",
       start_url: "/",
       display: "standalone",
-      background_color: "#f9f3ef",
-      theme_color: "#2a1a16",
+      background_color: "#faf8f5",
+      theme_color: "#1b2621",
       description: "Curated boutique fashion — order directly on WhatsApp.",
       icons: [
         {
-          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%232a1a16'/%3E%3Ctext x='96' y='124' font-family='Georgia,serif' font-size='100' fill='%23f6e4dc' text-anchor='middle'%3EV%3C/text%3E%3C/svg%3E",
+          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%231b2621'/%3E%3Ctext x='96' y='124' font-family='Georgia,serif' font-size='100' fill='%23e8dfd3' text-anchor='middle'%3EV%3C/text%3E%3C/svg%3E",
           sizes: "192x192",
           type: "image/svg+xml"
         }
@@ -37,18 +37,18 @@
   </script>
   <style>
     :root {
-      --bg: #f9f3ef;
+      --bg: #faf8f5;
       --surface: #ffffff;
-      --espresso: #2a1a16;
-      --cocoa: #5c3a2e;
-      --rose: #9b6b57;
-      --blush: #f2e8e3;
-      --border: #e3d2ca;
+      --forest: #1b2621;
+      --olive: #3d5a4c;
+      --terracotta: #c46d4e;
+      --sand: #ebe4da;
+      --border: #ddd3c5;
     }
     body {
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
       background-color: var(--bg);
-      color: var(--espresso);
+      color: var(--forest);
       -webkit-tap-highlight-color: transparent;
     }
     .font-serif-brand { font-family: 'Cormorant Garamond', Georgia, serif; }
@@ -69,23 +69,23 @@
 <body class="min-h-screen pb-24">
 
   <!-- Announcement Bar -->
-  <div id="announcement-bar" class="hidden bg-[#2a1a16] text-[#f6e4dc] text-[11px] font-medium px-4 py-2 flex items-center justify-between gap-2">
+  <div id="announcement-bar" class="hidden bg-[#1b2621] text-[#e8dfd3] text-[11px] font-medium px-4 py-2 flex items-center justify-between gap-2">
     <p id="announcement-text" class="truncate flex-1 text-center"></p>
-    <button id="dismiss-announcement" aria-label="Dismiss" class="text-[#c9a89a] hover:text-white px-1 text-sm leading-none">&times;</button>
+    <button id="dismiss-announcement" aria-label="Dismiss" class="text-[#b8c4bc] hover:text-white px-1 text-sm leading-none">&times;</button>
   </div>
 
   <!-- Public Storefront -->
   <div id="storefront-view">
-    <header class="sticky top-0 z-30 bg-[#f9f3ef]/90 backdrop-blur-md border-b border-[#e3d2ca]/70">
+    <header class="sticky top-0 z-30 bg-[#faf8f5]/90 backdrop-blur-md border-b border-[#ddd3c5]/80">
       <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
         <a href="#" class="min-w-0">
-          <h1 class="text-[13px] font-bold tracking-[0.08em] uppercase text-[#2a1a16] leading-tight whitespace-nowrap">Vanilla's Collection</h1>
+          <h1 class="text-[13px] font-bold tracking-[0.08em] uppercase text-[#1b2621] leading-tight whitespace-nowrap">Vanilla's Collection</h1>
         </a>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="open-account-btn" class="px-2.5 py-1.5 rounded-full bg-white border border-[#e3d2ca] text-[11px] font-semibold text-[#2a1a16]">
+          <button id="open-account-btn" class="px-2.5 py-1.5 rounded-full bg-white border border-[#ddd3c5] text-[11px] font-semibold text-[#1b2621]">
             <span id="account-btn-label">Account</span>
           </button>
-          <button id="open-bag-btn" class="px-3 py-1.5 rounded-full bg-[#2a1a16] text-[#f9f3ef] text-[11px] font-semibold">
+          <button id="open-bag-btn" class="px-3 py-1.5 rounded-full bg-[#1b2621] text-[#faf8f5] text-[11px] font-semibold">
             Bag (<span id="bag-count">0</span>)
           </button>
         </div>
@@ -93,67 +93,67 @@
     </header>
 
     <main class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
-      <section class="rounded-3xl p-5 bg-gradient-to-br from-[#3b231c] via-[#5c3a2e] to-[#9b6b57] text-[#fdf7f4] shadow-sm">
-        <p class="text-[10px] uppercase tracking-[0.22em] text-[#e7cbc0] font-semibold mb-1">Curated Boutique</p>
+      <section class="rounded-3xl p-5 bg-gradient-to-br from-[#1b2621] via-[#3d5a4c] to-[#c46d4e] text-[#faf8f5] shadow-sm">
+        <p class="text-[10px] uppercase tracking-[0.22em] text-[#e8dfd3] font-semibold mb-1">Botanical Edit</p>
         <h2 class="font-serif-brand text-3xl font-bold leading-none mb-2">Effortless everyday wear.</h2>
-        <p class="text-xs text-[#f2ded5] leading-relaxed">
+        <p class="text-xs text-[#f2ece4] leading-relaxed">
           Browse the collection, tap any item for sizes &amp; details, add to your bag, and message Vanilla directly on WhatsApp.
         </p>
       </section>
 
-      <section id="pwa-install-banner" class="hidden rounded-2xl bg-[#2a1a16] text-[#f9f3ef] p-3.5 flex items-center justify-between gap-3 border border-[#4a2f26]">
+      <section id="pwa-install-banner" class="hidden rounded-2xl bg-[#1b2621] text-[#faf8f5] p-3.5 flex items-center justify-between gap-3 border border-[#3d5a4c]">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#9b6b57] to-[#5c3a2e] flex items-center justify-center font-serif-brand text-xl font-bold shrink-0">V</div>
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#c46d4e] to-[#3d5a4c] flex items-center justify-center font-serif-brand text-xl font-bold shrink-0">V</div>
           <div class="min-w-0">
             <p class="text-xs font-bold truncate">Install Vanilla's App</p>
-            <p class="text-[10px] text-[#d8bfb4] truncate">Faster browsing &amp; one-tap WhatsApp orders</p>
+            <p class="text-[10px] text-[#d5ddd8] truncate">Faster browsing &amp; one-tap WhatsApp orders</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="pwa-install-btn" class="px-3 py-1.5 rounded-full bg-[#e6c4b6] text-[#2a1a16] text-[11px] font-bold">Install</button>
-          <button id="pwa-dismiss-btn" class="text-[#c9a89a] px-1 text-base leading-none">&times;</button>
+          <button id="pwa-install-btn" class="px-3 py-1.5 rounded-full bg-[#e8dfd3] text-[#1b2621] text-[11px] font-bold">Install</button>
+          <button id="pwa-dismiss-btn" class="text-[#b8c4bc] px-1 text-base leading-none">&times;</button>
         </div>
       </section>
 
-      <section class="rounded-2xl bg-white border border-[#e3d2ca] p-3 shadow-xs">
+      <section class="rounded-2xl bg-white border border-[#ddd3c5] p-3 shadow-xs">
         <div class="flex items-center justify-between mb-2">
           <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
-            <span class="text-[11px] font-bold text-[#2a1a16]">Vanilla is active now</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-600 live-dot"></span>
+            <span class="text-[11px] font-bold text-[#1b2621]">Vanilla is active now</span>
           </div>
-          <span class="text-[10px] text-[#9b6b57] font-medium">Live store activity</span>
+          <span class="text-[10px] text-[#c46d4e] font-semibold">Live store activity</span>
         </div>
         <div id="live-activity-list" class="space-y-1.5 text-[11px]"></div>
       </section>
 
       <section id="featured-section" class="hidden">
         <div class="flex items-center justify-between mb-2">
-          <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-[#5c3a2e]">New Arrivals</h3>
-          <span class="text-[10px] text-[#9b6b57]">Swipe &rarr;</span>
+          <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-[#3d5a4c]">New Arrivals</h3>
+          <span class="text-[10px] text-[#c46d4e] font-medium">Swipe &rarr;</span>
         </div>
         <div id="featured-strip" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
       </section>
 
-      <section class="rounded-2xl bg-white border border-[#e3d2ca] p-3 space-y-2.5">
+      <section class="rounded-2xl bg-white border border-[#ddd3c5] p-3 space-y-2.5">
         <input id="search-input" type="search" placeholder="Search items, styles or categories..."
-          class="w-full px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs text-[#2a1a16] placeholder-[#9c8278] focus:outline-none focus:border-[#7a4f3f]" />
+          class="w-full px-3.5 py-2.5 rounded-xl bg-[#faf8f5] border border-[#ddd3c5] text-xs text-[#1b2621] placeholder-[#7c8781] focus:outline-none focus:border-[#3d5a4c]" />
         <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
       </section>
 
       <section>
-        <div id="catalog-loading" class="text-center py-10 text-xs text-[#7a5d54]">Loading collection...</div>
-        <div id="catalog-empty" class="hidden text-center py-10 text-xs text-[#7a5d54] bg-white rounded-2xl border border-[#e3d2ca]">
+        <div id="catalog-loading" class="text-center py-10 text-xs text-[#57645d]">Loading collection...</div>
+        <div id="catalog-empty" class="hidden text-center py-10 text-xs text-[#57645d] bg-white rounded-2xl border border-[#ddd3c5]">
           No items match your filter yet.
         </div>
         <div id="catalog-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
       </section>
 
-      <footer class="pt-6 pb-4 text-center space-y-2 border-t border-[#e3d2ca]/80 mt-6">
-        <p class="font-serif-brand text-xl font-bold text-[#2a1a16]">Vanilla's Collection</p>
-        <p class="text-[11px] text-[#7a5d54]">Direct WhatsApp Ordering</p>
+      <footer class="pt-6 pb-4 text-center space-y-2 border-t border-[#ddd3c5] mt-6">
+        <p class="font-serif-brand text-xl font-bold text-[#1b2621]">Vanilla's Collection</p>
+        <p class="text-[11px] text-[#57645d]">Direct WhatsApp Ordering</p>
         <div class="flex items-center justify-center gap-3 pt-1">
-          <button id="footer-history-btn" class="text-[11px] font-semibold text-[#5c3a2e] underline">My Inquiries</button>
-          <span class="text-[#c9b2a8]">•</span>
+          <button id="footer-history-btn" class="text-[11px] font-semibold text-[#3d5a4c] underline">My Inquiries</button>
+          <span class="text-[#c8bdb0]">•</span>
           <a id="footer-wa-link" href="https://wa.me/233243863215" target="_blank" class="text-[11px] font-semibold text-[#1f7a44] underline">WhatsApp Us</a>
         </div>
       </footer>
@@ -166,15 +166,61 @@
   </div>
 
   <!-- Private Seller & Admin Portal (#seller) -->
-  <div id="seller-view" class="hidden min-h-screen bg-[#f4ece7]">
-    <header class="sticky top-0 z-30 bg-[#2a1a16] text-[#f9f3ef]">
+  <div id="seller-view" class="hidden min-h-screen bg-[#f2eee8]">
+    <header class="sticky top-0 z-30 bg-[#1b2621] text-[#faf8f5]">
       <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-          <button id="seller-signout-btn" class="px-2.5 py-1 rounded-lg bg-[#3e2822] text-[11px] font-semibold" type="button">Sign Out</button>
+          <button id="seller-signout-btn" class="px-2.5 py-1 rounded-lg bg-[#2d3e36] text-[11px] font-semibold" type="button">Sign Out</button>
           <div>
             <h1 class="text-sm font-bold tracking-wide">Seller Portal</h1>
-            <p id="seller-role-badge" class="text-[10px] text-[#e6c4b6] uppercase tracking-wider">Private Access</p>
+            <p id="seller-role-badge" class="text-[10px] text-[#e8dfd3] uppercase tracking-wider">Private Access</p>
           </div>
         </div>
-        <button id="view-store-top-btn" type="button" class="px-3 py-1.5 rounded-full bg-[#f9f3ef] text-[#2a1a16] text-[11px] font-bold">View Store &nearr;</button>
-      
+        <button id="view-store-top-btn" type="button" class="px-3 py-1.5 rounded-full bg-[#faf8f5] text-[#1b2621] text-[11px] font-bold">View Store &nearr;</button>
+      </div>
+    </header>
+
+    <div id="seller-auth-box" class="max-w-md mx-auto px-4 pt-12">
+      <div class="bg-white rounded-3xl p-6 border border-[#ddd3c5] shadow-sm space-y-4">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.2em] text-[#c46d4e] font-bold">Restricted</p>
+          <h2 class="font-serif-brand text-3xl font-bold text-[#1b2621]">Vanilla's Portal</h2>
+          <p class="text-xs text-[#57645d] mt-1">First account to sign up claims Main Admin; teammates get Seller access.</p>
+        </div>
+        <input id="seller-email" type="email" placeholder="Email address"
+          class="w-full px-4 py-2.5 rounded-xl bg-[#faf8f5] border border-[#ddd3c5] text-xs focus:outline-none focus:border-[#3d5a4c]" />
+        <input id="seller-password" type="password" placeholder="Password"
+          class="w-full px-4 py-2.5 rounded-xl bg-[#faf8f5] border border-[#ddd3c5] text-xs focus:outline-none focus:border-[#3d5a4c]" />
+        <div class="grid grid-cols-2 gap-2">
+          <button id="seller-signin-btn" type="button" class="py-2.5 rounded-xl bg-[#1b2621] text-white text-xs font-bold">Sign In</button>
+          <button id="seller-signup-btn" type="button" class="py-2.5 rounded-xl bg-[#ebe4da] text-[#1b2621] text-xs font-bold border border-[#ddd3c5]">Create Account</button>
+        </div>
+        <p id="seller-auth-msg" class="text-[11px] text-[#a63a2b] min-h-[16px]"></p>
+      </div>
+    </div>
+
+    <main id="seller-dashboard" class="hidden max-w-3xl mx-auto px-4 py-4 space-y-4">
+      <section class="grid grid-cols-3 gap-2.5">
+        <div class="bg-white rounded-2xl p-3 border border-[#ddd3c5] text-center">
+          <p id="stat-total" class="text-xl font-bold text-[#1b2621]">0</p>
+          <p class="text-[10px] text-[#3d5a4c] font-semibold">Total Items</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3 border border-[#ddd3c5] text-center">
+          <p id="stat-active" class="text-xl font-bold text-emerald-700">0 / 0</p>
+          <p class="text-[10px] text-[#3d5a4c] font-semibold">Active / Out</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3 border border-[#ddd3c5] text-center">
+          <p id="stat-top" class="text-xs font-bold text-[#1b2621] truncate pt-1">—</p>
+          <p class="text-[10px] text-[#3d5a4c] font-semibold mt-0.5">Top Bagged</p>
+        </div>
+      </section>
+
+      <section class="bg-white rounded-2xl p-4 border border-[#ddd3c5] space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold text-[#1b2621]">Top Announcement Bar</h3>
+          <label class="flex items-center gap-1.5 text-[11px] text-[#3d5a4c]">
+            <input id="ann-enabled" type="checkbox" class="accent-[#1b2621]" /> Show
+          </label>
+        </div>
+        <div class="flex gap-2">
+          <input id="ann-
