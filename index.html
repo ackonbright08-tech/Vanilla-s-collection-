@@ -801,12 +801,19 @@
     };
 
     async function checkSellerAccess(email) {
-      if (!db) return null;
+      if (!db) return { role: null, error: 'Supabase client unavailable.' };
       const normalized = normEmail(email);
-      if (!normalized) return null;
-      const { data, error } = await db.from('seller_roles').select('*').ilike('email', normalized).eq('active', true).maybeSingle();
-      if (error || !data) return null;
-      return data.role;
+      if (!normalized) return { role: null, error: 'Missing account email.' };
+      const { data, error } = await db
+        .from('seller_roles')
+        .select('role, active, email')
+        .eq('email', normalized)
+        .maybeSingle();
+
+      if (error) return { role: null, error: error.message };
+      if (!data) return { role: null, error: null };
+      if (!data.active) return { role: null, error: 'Seller account is disabled for ' + normalized };
+      return { role: data.role, error: null };
     }
 
     async function initSellerPortal() {
@@ -824,13 +831,20 @@
           $('seller-dashboard').classList.add('hidden');
           return;
         }
-        const role = await checkSellerAccess(user.email);
+        const { role, error } = await checkSellerAccess(user.email);
+        if (error) {
+          $('seller-auth-box').classList.remove('hidden');
+          $('seller-dashboard').classList.add('hidden');
+          $('seller-auth-msg').textContent = 'Role check error: ' + error;
+          return;
+        }
         if (!role) {
           $('seller-auth-box').classList.remove('hidden');
           $('seller-dashboard').classList.add('hidden');
           $('seller-auth-msg').textContent = 'Signed in, but no active seller role was found for ' + user.email;
           return;
         }
+        $('seller-auth-msg').textContent = '';
         currentRole = role;
         $('seller-role-badge').textContent = role === 'admin' ? 'Main Admin' : 'Seller';
         $('admin-team-panel').classList.toggle('hidden', role !== 'admin');
