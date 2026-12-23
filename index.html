@@ -13,27 +13,29 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
-    const manifestData = {
-      name: "Vanilla's Collection",
-      short_name: "Vanilla's",
-      start_url: "/",
-      display: "standalone",
-      background_color: "#faf8f5",
-      theme_color: "#1b2621",
-      description: "Curated boutique fashion — order directly on WhatsApp.",
-      icons: [
-        {
-          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%231b2621'/%3E%3Ctext x='96' y='124' font-family='Georgia,serif' font-size='100' fill='%23e8dfd3' text-anchor='middle'%3EV%3C/text%3E%3C/svg%3E",
-          sizes: "192x192",
-          type: "image/svg+xml"
-        }
-      ]
-    };
-    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
-    const link = document.createElement('link');
-    link.rel = 'manifest';
-    link.href = URL.createObjectURL(manifestBlob);
-    document.head.appendChild(link);
+    try {
+      const manifestData = {
+        name: "Vanilla's Collection",
+        short_name: "Vanilla's",
+        start_url: "/",
+        display: "standalone",
+        background_color: "#faf8f5",
+        theme_color: "#1b2621",
+        description: "Curated boutique fashion — order directly on WhatsApp.",
+        icons: [
+          {
+            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%231b2621'/%3E%3Ctext x='96' y='124' font-family='Georgia,serif' font-size='100' fill='%23e8dfd3' text-anchor='middle'%3EV%3C/text%3E%3C/svg%3E",
+            sizes: "192x192",
+            type: "image/svg+xml"
+          }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(link);
+    } catch (_) {}
   </script>
   <style>
     :root {
@@ -71,7 +73,7 @@
   <!-- Announcement Bar -->
   <div id="announcement-bar" class="hidden bg-[#1b2621] text-[#e8dfd3] text-[11px] font-medium px-4 py-2 flex items-center justify-between gap-2">
     <p id="announcement-text" class="truncate flex-1 text-center"></p>
-    <button id="dismiss-announcement" aria-label="Dismiss" class="text-[#b8c4bc] hover:text-white px-1 text-sm leading-none">&times;</button>
+    <button id="dismiss-announcement" type="button" aria-label="Dismiss" class="text-[#b8c4bc] hover:text-white px-1 text-sm leading-none">&times;</button>
   </div>
 
   <!-- Public Storefront -->
@@ -82,10 +84,10 @@
           <h1 class="text-[13px] font-bold tracking-[0.08em] uppercase text-[#1b2621] leading-tight whitespace-nowrap">Vanilla's Collection</h1>
         </a>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="open-account-btn" class="px-2.5 py-1.5 rounded-full bg-white border border-[#ddd3c5] text-[11px] font-semibold text-[#1b2621]">
+          <button id="open-account-btn" type="button" class="px-2.5 py-1.5 rounded-full bg-white border border-[#ddd3c5] text-[11px] font-semibold text-[#1b2621]">
             <span id="account-btn-label">Account</span>
           </button>
-          <button id="open-bag-btn" class="px-3 py-1.5 rounded-full bg-[#1b2621] text-[#faf8f5] text-[11px] font-semibold">
+          <button id="open-bag-btn" type="button" class="px-3 py-1.5 rounded-full bg-[#1b2621] text-[#faf8f5] text-[11px] font-semibold">
             Bag (<span id="bag-count">0</span>)
           </button>
         </div>
@@ -110,8 +112,8 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="pwa-install-btn" class="px-3 py-1.5 rounded-full bg-[#e8dfd3] text-[#1b2621] text-[11px] font-bold">Install</button>
-          <button id="pwa-dismiss-btn" class="text-[#b8c4bc] px-1 text-base leading-none">&times;</button>
+          <button id="pwa-install-btn" type="button" class="px-3 py-1.5 rounded-full bg-[#e8dfd3] text-[#1b2621] text-[11px] font-bold">Install</button>
+          <button id="pwa-dismiss-btn" type="button" class="text-[#b8c4bc] px-1 text-base leading-none">&times;</button>
         </div>
       </section>
 
@@ -152,14 +154,14 @@
         <p class="font-serif-brand text-xl font-bold text-[#1b2621]">Vanilla's Collection</p>
         <p class="text-[11px] text-[#57645d]">Direct WhatsApp Ordering</p>
         <div class="flex items-center justify-center gap-3 pt-1">
-          <button id="footer-history-btn" class="text-[11px] font-semibold text-[#3d5a4c] underline">My Inquiries</button>
+          <button id="footer-history-btn" type="button" class="text-[11px] font-semibold text-[#3d5a4c] underline">My Inquiries</button>
           <span class="text-[#c8bdb0]">•</span>
-          <a id="footer-wa-link" href="https://wa.me/233243863215" target="_blank" class="text-[11px] font-semibold text-[#1f7a44] underline">WhatsApp Us</a>
+          <a id="footer-wa-link" href="https://wa.me/233243863215" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-[#1f7a44] underline">WhatsApp Us</a>
         </div>
       </footer>
     </main>
 
-    <a id="floating-wa" href="https://wa.me/233243863215" target="_blank"
+    <a id="floating-wa" href="https://wa.me/233243863215" target="_blank" rel="noopener noreferrer"
       class="fixed bottom-5 right-4 z-20 px-4 py-2.5 rounded-full bg-[#1f8b4c] text-white text-xs font-bold shadow-lg flex items-center gap-2 active:scale-95 transition">
       <span>Chat on WhatsApp</span>
     </a>
@@ -168,59 +170,4 @@
   <!-- Private Seller & Admin Portal (#seller) -->
   <div id="seller-view" class="hidden min-h-screen bg-[#f2eee8]">
     <header class="sticky top-0 z-30 bg-[#1b2621] text-[#faf8f5]">
-      <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <button id="seller-signout-btn" class="px-2.5 py-1 rounded-lg bg-[#2d3e36] text-[11px] font-semibold" type="button">Sign Out</button>
-          <div>
-            <h1 class="text-sm font-bold tracking-wide">Seller Portal</h1>
-            <p id="seller-role-badge" class="text-[10px] text-[#e8dfd3] uppercase tracking-wider">Private Access</p>
-          </div>
-        </div>
-        <button id="view-store-top-btn" type="button" class="px-3 py-1.5 rounded-full bg-[#faf8f5] text-[#1b2621] text-[11px] font-bold">View Store &nearr;</button>
-      </div>
-    </header>
-
-    <div id="seller-auth-box" class="max-w-md mx-auto px-4 pt-12">
-      <div class="bg-white rounded-3xl p-6 border border-[#ddd3c5] shadow-sm space-y-4">
-        <div>
-          <p class="text-[10px] uppercase tracking-[0.2em] text-[#c46d4e] font-bold">Restricted</p>
-          <h2 class="font-serif-brand text-3xl font-bold text-[#1b2621]">Vanilla's Portal</h2>
-          <p class="text-xs text-[#57645d] mt-1">First account to sign up claims Main Admin; teammates get Seller access.</p>
-        </div>
-        <input id="seller-email" type="email" placeholder="Email address"
-          class="w-full px-4 py-2.5 rounded-xl bg-[#faf8f5] border border-[#ddd3c5] text-xs focus:outline-none focus:border-[#3d5a4c]" />
-        <input id="seller-password" type="password" placeholder="Password"
-          class="w-full px-4 py-2.5 rounded-xl bg-[#faf8f5] border border-[#ddd3c5] text-xs focus:outline-none focus:border-[#3d5a4c]" />
-        <div class="grid grid-cols-2 gap-2">
-          <button id="seller-signin-btn" type="button" class="py-2.5 rounded-xl bg-[#1b2621] text-white text-xs font-bold">Sign In</button>
-          <button id="seller-signup-btn" type="button" class="py-2.5 rounded-xl bg-[#ebe4da] text-[#1b2621] text-xs font-bold border border-[#ddd3c5]">Create Account</button>
-        </div>
-        <p id="seller-auth-msg" class="text-[11px] text-[#a63a2b] min-h-[16px]"></p>
-      </div>
-    </div>
-
-    <main id="seller-dashboard" class="hidden max-w-3xl mx-auto px-4 py-4 space-y-4">
-      <section class="grid grid-cols-3 gap-2.5">
-        <div class="bg-white rounded-2xl p-3 border border-[#ddd3c5] text-center">
-          <p id="stat-total" class="text-xl font-bold text-[#1b2621]">0</p>
-          <p class="text-[10px] text-[#3d5a4c] font-semibold">Total Items</p>
-        </div>
-        <div class="bg-white rounded-2xl p-3 border border-[#ddd3c5] text-center">
-          <p id="stat-active" class="text-xl font-bold text-emerald-700">0 / 0</p>
-          <p class="text-[10px] text-[#3d5a4c] font-semibold">Active / Out</p>
-        </div>
-        <div class="bg-white rounded-2xl p-3 border border-[#ddd3c5] text-center">
-          <p id="stat-top" class="text-xs font-bold text-[#1b2621] truncate pt-1">—</p>
-          <p class="text-[10px] text-[#3d5a4c] font-semibold mt-0.5">Top Bagged</p>
-        </div>
-      </section>
-
-      <section class="bg-white rounded-2xl p-4 border border-[#ddd3c5] space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-bold text-[#1b2621]">Top Announcement Bar</h3>
-          <label class="flex items-center gap-1.5 text-[11px] text-[#3d5a4c]">
-            <input id="ann-enabled" type="checkbox" class="accent-[#1b2621]" /> Show
-          </label>
-        </div>
-        <div class="flex gap-2">
-          <input id="ann-
+      <div class="max-w-3xl mx-auto px-4 py-3 flex items
