@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Vanilla's Collection — Rose &amp; Espresso</title>
+  <title>Vanilla's Collection</title>
   <meta name="theme-color" content="#2a1a16" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -79,14 +79,13 @@
     <header class="sticky top-0 z-30 bg-[#f9f3ef]/90 backdrop-blur-md border-b border-[#e3d2ca]/70">
       <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
         <a href="#" class="min-w-0">
-          <h1 class="text-[15px] font-bold tracking-[0.12em] uppercase text-[#2a1a16] leading-tight truncate">Vanilla's Collection</h1>
-          <p class="text-[10px] tracking-[0.22em] uppercase text-[#9b6b57] font-medium">Rose &amp; Espresso</p>
+          <h1 class="text-[13px] font-bold tracking-[0.08em] uppercase text-[#2a1a16] leading-tight whitespace-nowrap">Vanilla's Collection</h1>
         </a>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="open-account-btn" class="px-3 py-1.5 rounded-full bg-white border border-[#e3d2ca] text-xs font-semibold text-[#2a1a16]">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="open-account-btn" class="px-2.5 py-1.5 rounded-full bg-white border border-[#e3d2ca] text-[11px] font-semibold text-[#2a1a16]">
             <span id="account-btn-label">Account</span>
           </button>
-          <button id="open-bag-btn" class="px-3.5 py-1.5 rounded-full bg-[#2a1a16] text-[#f9f3ef] text-xs font-semibold">
+          <button id="open-bag-btn" class="px-3 py-1.5 rounded-full bg-[#2a1a16] text-[#f9f3ef] text-[11px] font-semibold">
             Bag (<span id="bag-count">0</span>)
           </button>
         </div>
@@ -151,7 +150,7 @@
 
       <footer class="pt-6 pb-4 text-center space-y-2 border-t border-[#e3d2ca]/80 mt-6">
         <p class="font-serif-brand text-xl font-bold text-[#2a1a16]">Vanilla's Collection</p>
-        <p class="text-[11px] text-[#7a5d54]">Rose &amp; Espresso Boutique • Direct WhatsApp Ordering</p>
+        <p class="text-[11px] text-[#7a5d54]">Direct WhatsApp Ordering</p>
         <div class="flex items-center justify-center gap-3 pt-1">
           <button id="footer-history-btn" class="text-[11px] font-semibold text-[#5c3a2e] underline">My Inquiries</button>
           <span class="text-[#c9b2a8]">•</span>
@@ -230,50 +229,52 @@
         </div>
       </section>
 
+      <!-- Bulk / Multi-Photo Upload Section -->
       <section class="bg-white rounded-3xl p-4 border border-[#e3d2ca] space-y-3">
-        <h3 class="text-sm font-bold text-[#2a1a16]">Add New Item</h3>
-
-        <label id="upload-dropzone" class="block cursor-pointer rounded-2xl border-2 border-dashed border-[#d8c1b6] bg-[#f9f3ef] p-4 text-center relative overflow-hidden">
-          <input id="item-image-input" type="file" accept="image/*" class="hidden" />
-          <div id="upload-placeholder" class="py-3 space-y-1">
-            <p class="text-xs font-bold text-[#5c3a2e]">Tap to upload photo</p>
-            <p class="text-[10px] text-[#9b6b57]">Auto-compressed for fast mobile uploads</p>
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-[#2a1a16]">Add Items (Single or Bulk)</h3>
+            <p class="text-[10px] text-[#9b6b57]">Pick multiple photos at once — each becomes its own card on the site.</p>
           </div>
-          <img id="upload-preview" class="hidden w-full h-48 object-cover rounded-xl" alt="Preview" />
-        </label>
-        <div class="flex justify-end">
-          <button id="clear-photo-btn" type="button" class="hidden text-[11px] font-semibold text-[#8b2c24] underline">Remove photo</button>
+          <button id="clear-queue-btn" type="button" class="hidden text-[11px] font-semibold text-[#8b2c24] underline">Clear All</button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <input id="item-name" type="text" placeholder="Item name (e.g. Silk Wrap Top)"
-            class="px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs" />
+        <label id="upload-dropzone" class="block cursor-pointer rounded-2xl border-2 border-dashed border-[#d8c1b6] bg-[#f9f3ef] p-5 text-center">
+          <input id="item-image-input" type="file" accept="image/*" multiple class="hidden" />
+          <div class="space-y-1">
+            <p class="text-xs font-bold text-[#5c3a2e]">Tap to select 1 or multiple photos</p>
+            <p class="text-[10px] text-[#9b6b57]">Auto-compressed • Splits into separate cards automatically</p>
+          </div>
+        </label>
+
+        <!-- Shared Defaults for the Batch -->
+        <div class="grid grid-cols-2 gap-2.5">
           <select id="item-category" class="px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs">
-            <option value="Clothing">Clothing</option>
-            <option value="Bags">Bags</option>
-            <option value="Accessories">Accessories</option>
-            <option value="Jewelry">Jewelry</option>
-            <option value="Shoes">Shoes</option>
+            <option value="Clothing">Default: Clothing</option>
+            <option value="Bags">Default: Bags</option>
+            <option value="Accessories">Default: Accessories</option>
+            <option value="Jewelry">Default: Jewelry</option>
+            <option value="Shoes">Default: Shoes</option>
           </select>
-          <input id="item-price" type="number" step="0.01" placeholder="Price in GHS (optional)"
+          <input id="item-price" type="number" step="0.01" placeholder="Default price GHS (optional)"
             class="px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs" />
           <select id="item-status" class="px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs">
             <option value="in_stock">In Stock</option>
             <option value="low_stock">Low Stock</option>
             <option value="sold_out">Sold Out</option>
           </select>
+          <input id="item-sizes" type="text" placeholder="Sizes (e.g. S, M, L)"
+            class="px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs" />
         </div>
 
-        <input id="item-sizes" type="text" placeholder="Sizes (comma-separated, e.g. S, M, L, XL)"
-          class="w-full px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs" />
-        <textarea id="item-desc" rows="2" placeholder="Short description (fabric, fit, notes)..."
-          class="w-full px-3.5 py-2.5 rounded-xl bg-[#f9f3ef] border border-[#e3d2ca] text-xs"></textarea>
-
         <label class="flex items-center gap-2 text-xs text-[#2a1a16]">
-          <input id="item-featured" type="checkbox" class="accent-[#2a1a16]" /> Pin to <strong>New Arrivals</strong> strip
+          <input id="item-featured" type="checkbox" class="accent-[#2a1a16]" /> Pin batch to <strong>New Arrivals</strong> strip
         </label>
 
-        <button id="publish-item-btn" class="w-full py-3 rounded-xl bg-[#2a1a16] text-white text-xs font-bold">Publish Item</button>
+        <!-- Preview Queue (Each Photo = One Separate Card) -->
+        <div id="upload-queue" class="space-y-2"></div>
+
+        <button id="publish-item-btn" class="w-full py-3 rounded-xl bg-[#2a1a16] text-white text-xs font-bold">Publish Items</button>
         <p id="publish-msg" class="text-[11px] text-center text-[#5c3a2e]"></p>
       </section>
 
@@ -417,13 +418,12 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    const SUPABASE_URL = 'https://tcowvmdngonyvjzztwyq.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_weYjerDcMjxtuhdi30C3Ng_od2dUD6t';
     const BUCKET = 'product-images';
     let WHATSAPP_NUMBER = '233243863215';
 
-    const configReady = SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY.length > 20;
-    const db = configReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let products = [];
     let selectedCategory = 'All';
@@ -432,7 +432,7 @@
     let inquiries = JSON.parse(localStorage.getItem('vc_inquiries') || '[]');
     let currentUser = null;
     let currentSellerRole = null;
-    let selectedFile = null;
+    let uploadQueue = []; // [{ id, file, previewUrl, name, price }]
     let qvItem = null;
     let qvSize = '';
     let deferredPrompt = null;
@@ -502,8 +502,11 @@
       });
     }
 
+    function cleanFileName(filename) {
+      return filename.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ').trim();
+    }
+
     async function loadSettings() {
-      if (!db) return;
       const { data } = await db.from('store_settings').select('*').eq('id', 1).maybeSingle();
       if (!data) return;
       if (data.whatsapp_number) WHATSAPP_NUMBER = data.whatsapp_number;
@@ -518,11 +521,6 @@
 
     async function loadProducts() {
       const loadingEl = document.getElementById('catalog-loading');
-      if (!db) {
-        loadingEl.textContent = 'Add your Supabase URL and anon key at the bottom of index.html to load items.';
-        renderLiveActivity();
-        return;
-      }
       const { data, error } = await db.from('products').select('*').order('created_at', { ascending: false });
       loadingEl.classList.add('hidden');
       if (error) { console.error(error); return; }
@@ -632,7 +630,7 @@
         wishlist = wishlist.includes(id) ? wishlist.filter(x => x !== id) : [...wishlist, id];
         localStorage.setItem('vc_wishlist', JSON.stringify(wishlist));
         renderCatalog();
-        if (db && currentUser) db.from('profiles').upsert({ id: currentUser.id, wishlist, updated_at: new Date().toISOString() });
+        if (currentUser) db.from('profiles').upsert({ id: currentUser.id, wishlist, updated_at: new Date().toISOString() });
       }));
       grid.querySelectorAll('.card-cta').forEach(btn => btn.addEventListener('click', () => {
         const p = products.find(x => String(x.id) === btn.dataset.id);
@@ -695,7 +693,7 @@
       else bag.push({ key, id: qvItem.id, name: qvItem.name, category: qvItem.category, size: qvSize, note, price: qvItem.price, qty: 1 });
       saveBag();
       document.getElementById('quickview-modal').classList.add('hidden');
-      if (db) { try { await db.rpc('increment_bag_count', { product_id: qvItem.id }); } catch {} }
+      try { await db.rpc('increment_bag_count', { product_id: qvItem.id }); } catch {}
     });
 
     function saveBag() {
@@ -766,7 +764,6 @@
     document.getElementById('close-account-btn').addEventListener('click', () => document.getElementById('account-modal').classList.add('hidden'));
 
     async function syncCustomerProfile() {
-      if (!db) return;
       const { data: { session } } = await db.auth.getSession();
       currentUser = session?.user || null;
       const loggedIn = !!currentUser;
@@ -792,7 +789,6 @@
     }
 
     document.getElementById('cust-signin-btn').addEventListener('click', async () => {
-      if (!db) return;
       const { error } = await db.auth.signInWithPassword({
         email: document.getElementById('cust-email').value.trim(),
         password: document.getElementById('cust-password').value
@@ -801,7 +797,6 @@
       if (!error) syncCustomerProfile();
     });
     document.getElementById('cust-signup-btn').addEventListener('click', async () => {
-      if (!db) return;
       const { error } = await db.auth.signUp({
         email: document.getElementById('cust-email').value.trim(),
         password: document.getElementById('cust-password').value
@@ -810,7 +805,7 @@
       if (!error) syncCustomerProfile();
     });
     document.getElementById('save-prof-btn').addEventListener('click', async () => {
-      if (!db || !currentUser) return;
+      if (!currentUser) return;
       const full_name = document.getElementById('prof-name').value.trim();
       const phone = document.getElementById('prof-phone').value.trim();
       const delivery_area = document.getElementById('prof-area').value.trim();
@@ -819,16 +814,11 @@
       if (!error) { buyerNameEl.value = full_name; buyerPhoneEl.value = phone; deliveryAreaEl.value = delivery_area; }
     });
     document.getElementById('cust-signout-btn').addEventListener('click', async () => {
-      if (!db) return;
       await db.auth.signOut();
       syncCustomerProfile();
     });
 
     async function checkSellerAccess() {
-      if (!db) {
-        document.getElementById('seller-auth-msg').textContent = 'Add your Supabase URL and anon key first.';
-        return;
-      }
       const { data: { session } } = await db.auth.getSession();
       currentUser = session?.user || null;
       if (!currentUser) {
@@ -857,7 +847,6 @@
     }
 
     document.getElementById('seller-signin-btn').addEventListener('click', async () => {
-      if (!db) return;
       const { error } = await db.auth.signInWithPassword({
         email: document.getElementById('seller-email').value.trim(),
         password: document.getElementById('seller-password').value
@@ -866,7 +855,6 @@
       if (!error) checkSellerAccess();
     });
     document.getElementById('seller-signup-btn').addEventListener('click', async () => {
-      if (!db) return;
       const { error } = await db.auth.signUp({
         email: document.getElementById('seller-email').value.trim(),
         password: document.getElementById('seller-password').value
@@ -874,7 +862,6 @@
       document.getElementById('seller-auth-msg').textContent = error ? error.message : 'Account created! If approved by Admin, tap Sign In.';
     });
     document.getElementById('seller-signout-btn').addEventListener('click', async () => {
-      if (!db) return;
       await db.auth.signOut();
       document.getElementById('seller-drawer-backdrop').classList.add('hidden');
       checkSellerAccess();
@@ -890,7 +877,6 @@
     });
 
     document.getElementById('save-ann-btn').addEventListener('click', async () => {
-      if (!db) return;
       const announcement_text = document.getElementById('ann-input').value.trim();
       const announcement_enabled = document.getElementById('ann-enabled').checked;
       const { error } = await db.from('store_settings').update({ announcement_text, announcement_enabled, updated_at: new Date().toISOString() }).eq('id', 1);
@@ -898,55 +884,109 @@
       loadSettings();
     });
 
+    // Multi-Photo Upload Queue
+    function renderUploadQueue() {
+      const wrap = document.getElementById('upload-queue');
+      const clearBtn = document.getElementById('clear-queue-btn');
+      const pubBtn = document.getElementById('publish-item-btn');
+      clearBtn.classList.toggle('hidden', uploadQueue.length === 0);
+      pubBtn.textContent = uploadQueue.length > 1
+        ? `Publish All ${uploadQueue.length} Items`
+        : (uploadQueue.length === 1 ? 'Publish 1 Item' : 'Publish Items');
+
+      wrap.innerHTML = uploadQueue.map((item, idx) => `
+        <div class="flex items-center gap-2.5 bg-[#f9f3ef] p-2 rounded-2xl border border-[#e3d2ca]">
+          <img src="${item.previewUrl}" class="w-14 h-14 rounded-xl object-cover shrink-0 bg-[#e9ddd7]" alt="" />
+          <div class="flex-1 min-w-0 space-y-1">
+            <input data-qname="${idx}" type="text" value="${item.name.replace(/"/g, '&quot;')}" placeholder="Item name"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#e3d2ca] text-xs font-medium text-[#2a1a16]" />
+            <input data-qprice="${idx}" type="number" step="0.01" value="${item.price}" placeholder="Price override (optional)"
+              class="w-full px-2.5 py-1 rounded-lg bg-white border border-[#e3d2ca] text-[11px] text-[#5c3a2e]" />
+          </div>
+          <button data-qrm="${idx}" type="button" class="px-2 py-1 text-[#8b2c24] text-sm font-bold">&times;</button>
+        </div>
+      `).join('');
+
+      wrap.querySelectorAll('[data-qname]').forEach(inp => inp.addEventListener('input', () => {
+        uploadQueue[Number(inp.dataset.qname)].name = inp.value;
+      }));
+      wrap.querySelectorAll('[data-qprice]').forEach(inp => inp.addEventListener('input', () => {
+        uploadQueue[Number(inp.dataset.qprice)].price = inp.value;
+      }));
+      wrap.querySelectorAll('[data-qrm]').forEach(btn => btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.qrm);
+        URL.revokeObjectURL(uploadQueue[idx].previewUrl);
+        uploadQueue.splice(idx, 1);
+        renderUploadQueue();
+      }));
+    }
+
     document.getElementById('item-image-input').addEventListener('change', async (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      selectedFile = await compressImage(f);
-      document.getElementById('upload-preview').src = URL.createObjectURL(selectedFile);
-      document.getElementById('upload-preview').classList.remove('hidden');
-      document.getElementById('upload-placeholder').classList.add('hidden');
-      document.getElementById('clear-photo-btn').classList.remove('hidden');
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const msgEl = document.getElementById('publish-msg');
+      msgEl.textContent = `Preparing ${files.length} photo${files.length > 1 ? 's' : ''}...`;
+      for (const f of files) {
+        const compressed = await compressImage(f);
+        uploadQueue.push({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          file: compressed,
+          previewUrl: URL.createObjectURL(compressed),
+          name: cleanFileName(f.name) || 'New Item',
+          price: ''
+        });
+      }
+      e.target.value = '';
+      msgEl.textContent = '';
+      renderUploadQueue();
     });
-    document.getElementById('clear-photo-btn').addEventListener('click', () => {
-      selectedFile = null;
-      document.getElementById('item-image-input').value = '';
-      document.getElementById('upload-preview').classList.add('hidden');
-      document.getElementById('upload-placeholder').classList.remove('hidden');
-      document.getElementById('clear-photo-btn').classList.add('hidden');
+
+    document.getElementById('clear-queue-btn').addEventListener('click', () => {
+      uploadQueue.forEach(item => URL.revokeObjectURL(item.previewUrl));
+      uploadQueue = [];
+      renderUploadQueue();
     });
 
     document.getElementById('publish-item-btn').addEventListener('click', async () => {
-      if (!db) return;
-      const name = document.getElementById('item-name').value.trim();
+      const msgEl = document.getElementById('publish-msg');
+      if (!uploadQueue.length) return (msgEl.textContent = 'Select at least one photo first.');
+
       const category = document.getElementById('item-category').value;
-      const priceVal = document.getElementById('item-price').value.trim();
+      const defaultPrice = document.getElementById('item-price').value.trim();
       const status = document.getElementById('item-status').value;
       const sizesRaw = document.getElementById('item-sizes').value.trim();
-      const description = document.getElementById('item-desc').value.trim();
-      const featured = document.getElementById('item-featured').checked;
-      const msgEl = document.getElementById('publish-msg');
-      if (!name || !selectedFile) return (msgEl.textContent = 'Please add both a photo and an item name.');
-
-      msgEl.textContent = 'Uploading...';
-      const filePath = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
-      const { error: upErr } = await db.storage.from(BUCKET).upload(filePath, selectedFile, { contentType: 'image/jpeg' });
-      if (upErr) return (msgEl.textContent = 'Upload failed: ' + upErr.message);
-
-      const { data: pub } = db.storage.from(BUCKET).getPublicUrl(filePath);
       const sizes = sizesRaw ? sizesRaw.split(',').map(s => s.trim()).filter(Boolean) : ['One Size'];
-      const { error: insErr } = await db.from('products').insert({
-        name, category, image_url: pub.publicUrl,
-        price: priceVal ? Number(priceVal) : null,
-        status, sizes, description, featured
-      });
-      if (insErr) return (msgEl.textContent = 'Save failed: ' + insErr.message);
+      const featured = document.getElementById('item-featured').checked;
 
-      msgEl.textContent = 'Published!';
-      document.getElementById('item-name').value = '';
+      let done = 0;
+      for (const item of uploadQueue) {
+        done += 1;
+        msgEl.textContent = `Uploading ${done} of ${uploadQueue.length}...`;
+        const filePath = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+        const { error: upErr } = await db.storage.from(BUCKET).upload(filePath, item.file, { contentType: 'image/jpeg' });
+        if (upErr) { msgEl.textContent = `Upload failed on item ${done}: ${upErr.message}`; return; }
+
+        const { data: pub } = db.storage.from(BUCKET).getPublicUrl(filePath);
+        const finalPrice = item.price !== '' ? Number(item.price) : (defaultPrice ? Number(defaultPrice) : null);
+        const { error: insErr } = await db.from('products').insert({
+          name: item.name.trim() || 'New Item',
+          category,
+          image_url: pub.publicUrl,
+          price: finalPrice,
+          status,
+          sizes,
+          description: '',
+          featured
+        });
+        if (insErr) { msgEl.textContent = `Save failed on item ${done}: ${insErr.message}`; return; }
+      }
+
+      uploadQueue.forEach(item => URL.revokeObjectURL(item.previewUrl));
+      uploadQueue = [];
+      renderUploadQueue();
       document.getElementById('item-price').value = '';
-      document.getElementById('item-desc').value = '';
       document.getElementById('item-featured').checked = false;
-      document.getElementById('clear-photo-btn').click();
+      msgEl.textContent = `Published ${done} item${done > 1 ? 's' : ''} successfully!`;
       await loadProducts();
     });
 
@@ -984,7 +1024,6 @@
       `).join('');
 
       wrap.querySelectorAll('.tog-status').forEach(btn => btn.addEventListener('click', async () => {
-        if (!db) return;
         const p = products.find(x => String(x.id) === btn.dataset.toggle);
         if (!p) return;
         const next = p.status === 'sold_out' ? 'in_stock' : 'sold_out';
@@ -993,7 +1032,6 @@
       }));
 
       wrap.querySelectorAll('.del-item').forEach(btn => btn.addEventListener('click', async () => {
-        if (!db) return;
         const p = products.find(x => String(x.id) === btn.dataset.id);
         if (!p || !confirm(`Delete "${p.name}"?`)) return;
         await db.from('products').delete().eq('id', p.id);
@@ -1006,7 +1044,6 @@
     }
 
     async function loadTeamList() {
-      if (!db) return;
       const { data } = await db.from('seller_roles').select('*').order('created_at', { ascending: true });
       const wrap = document.getElementById('team-list');
       wrap.innerHTML = (data || []).map(r => `
@@ -1025,7 +1062,6 @@
     }
 
     document.getElementById('add-seller-btn').addEventListener('click', async () => {
-      if (!db) return;
       const email = document.getElementById('new-seller-email').value.trim().toLowerCase();
       const display_name = document.getElementById('new-seller-name').value.trim();
       if (!email) return alert('Enter an email address.');
