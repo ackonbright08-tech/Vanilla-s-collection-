@@ -1033,17 +1033,6 @@
       $('team-msg').textContent = 'Saving...';
 
       const displayName = $('new-seller-name').value.trim() || email.split('@')[0];
-      const { data: existing, error: findErr } = await db
-        .from('seller_roles')
-        .select('id')
-        .ilike('email', email)
-        .maybeSingle();
-
-      if (findErr) {
-        $('team-msg').textContent = 'Lookup failed: ' + findErr.message;
-        return;
-      }
-
       const payload = {
         email,
         display_name: displayName,
@@ -1052,9 +1041,9 @@
         added_by: 'admin-ui'
       };
 
-      const { error } = existing
-        ? await db.from('seller_roles').update(payload).eq('id', existing.id)
-        : await db.from('seller_roles').insert(payload);
+      const { error } = await db
+        .from('seller_roles')
+        .upsert(payload, { onConflict: 'email' });
 
       if (error) {
         $('team-msg').textContent = 'Approve failed: ' + error.message;
