@@ -67,6 +67,48 @@
       from { transform: translateY(100%); }
       to { transform: translateY(0); }
     }
+
+    /* Holiday / Christmas overlay (storefront only) */
+    .xmas-active #hero-card {
+      background: linear-gradient(135deg, #5c1018 0%, #8b1e29 55%, #b8893c 100%) !important;
+      border: 1px solid rgba(248, 217, 150, 0.42);
+      box-shadow: 0 14px 30px rgba(92, 16, 24, 0.24);
+    }
+    .xmas-active #announcement-bar.xmas-bar-fallback {
+      background: linear-gradient(90deg, #5c1018, #8b1e29, #5c1018) !important;
+      color: #fff6e5 !important;
+      border-bottom: 1px solid rgba(248, 217, 150, 0.35);
+    }
+    .xmas-bow {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      font-size: 13px;
+      line-height: 1;
+      pointer-events: none;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+    }
+    #xmas-snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      overflow: hidden;
+    }
+    .xmas-flake {
+      position: absolute;
+      top: -14px;
+      color: rgba(255, 250, 244, 0.88);
+      text-shadow: 0 1px 4px rgba(92, 16, 24, 0.35);
+      user-select: none;
+      animation: xmasFall linear infinite;
+    }
+    @keyframes xmasFall {
+      0%   { transform: translateY(-14px) translateX(0) rotate(0deg); opacity: 0; }
+      12%  { opacity: 0.95; }
+      88%  { opacity: 0.85; }
+      100% { transform: translateY(105vh) translateX(22px) rotate(320deg); opacity: 0; }
+    }
   </style>
 </head>
 <body class="min-h-screen pb-28 bg-[#fbf6f2] text-[#2c1d1a] dark:bg-[#140f12] dark:text-[#f7efe9] transition-colors duration-200">
@@ -82,7 +124,10 @@
     <header class="sticky top-0 z-30 bg-[#fbf6f2]/95 dark:bg-[#140f12]/95 backdrop-blur-md border-b border-[#eedfd6] dark:border-[#33242b]">
       <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
         <a href="#" class="min-w-0 flex items-center gap-2">
-          <span class="w-7 h-7 rounded-full bg-[#b86b5e] dark:bg-[#d99b8c] text-white dark:text-[#140f12] font-serif-brand text-base font-bold flex items-center justify-center shrink-0">V</span>
+          <span id="brand-logo-wrap" class="relative w-7 h-7 rounded-full bg-[#b86b5e] dark:bg-[#d99b8c] text-white dark:text-[#140f12] font-serif-brand text-base font-bold flex items-center justify-center shrink-0">
+            V
+            <span id="xmas-logo-bow" class="xmas-bow hidden" aria-hidden="true">🎀</span>
+          </span>
           <h1 class="text-[12px] font-bold tracking-[0.12em] uppercase leading-tight truncate">Vanilla's Collection</h1>
         </a>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -100,8 +145,8 @@
     </header>
 
     <main class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
-      <section class="rounded-[28px] p-6 bg-gradient-to-br from-[#3a2220] via-[#7d4943] to-[#c99d66] text-[#fffaf6] shadow-sm">
-        <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[#fde8df] text-[10px] uppercase tracking-[0.2em] font-semibold mb-2">
+      <section id="hero-card" class="rounded-[28px] p-6 bg-gradient-to-br from-[#3a2220] via-[#7d4943] to-[#c99d66] text-[#fffaf6] shadow-sm transition-all duration-300">
+        <span id="hero-eyebrow" class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[#fde8df] text-[10px] uppercase tracking-[0.2em] font-semibold mb-2">
           Vanilla Edit
         </span>
         <h2 class="font-serif-brand text-4xl font-bold leading-none tracking-tight mb-2">
@@ -310,6 +355,10 @@
         <span>Theme Mode</span>
         <span id="theme-btn-label" class="text-[#b86b5e] dark:text-[#d99b8c]">Dark</span>
       </button>
+      <button id="xmas-toggle-btn" type="button" class="w-full py-3 px-4 rounded-2xl bg-[#fbf6f2] dark:bg-[#140f12] border border-[#eedfd6] dark:border-[#33242b] text-xs font-bold flex items-center justify-between">
+        <span>Holiday Snow &amp; Bow</span>
+        <span id="xmas-btn-label" class="text-[#8b1e29] dark:text-[#f8d7c5]">On</span>
+      </button>
       <button id="refresh-cache-btn" type="button" class="w-full py-3 px-4 rounded-2xl bg-[#2c1d1a] dark:bg-[#f5d6cb] text-white dark:text-[#140f12] text-xs font-bold">
         Refresh &amp; Clean Cache (Keeps Bag &amp; Theme)
       </button>
@@ -381,6 +430,7 @@
     const SUPABASE_URL = 'https://vltjbupffeqmwtikohvb.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_dX9xU799lIfqc10WifReow_43aXY8Ax';
     const BUCKET = 'product-images';
+    const DEFAULT_XMAS_ENABLED = true; // Flip to false after holidays
 
     let db = null;
     try {
@@ -407,6 +457,65 @@
     let currentRole = null;
 
     const $ = (id) => document.getElementById(id);
+
+    function getXmasEnabled() {
+      try {
+        const saved = localStorage.getItem('vc_xmas');
+        if (saved === null) return DEFAULT_XMAS_ENABLED;
+        return saved === 'true';
+      } catch (_) {
+        return DEFAULT_XMAS_ENABLED;
+      }
+    }
+
+    function ensureSnowLayer() {
+      if ($('xmas-snow')) return;
+      const layer = document.createElement('div');
+      layer.id = 'xmas-snow';
+      layer.setAttribute('aria-hidden', 'true');
+      const glyphs = ['❄', '✦', '•', '❄'];
+      for (let i = 0; i < 18; i++) {
+        const flake = document.createElement('span');
+        flake.className = 'xmas-flake';
+        flake.textContent = glyphs[i % glyphs.length];
+        flake.style.left = (Math.random() * 100) + 'vw';
+        flake.style.fontSize = (9 + Math.random() * 10) + 'px';
+        flake.style.animationDuration = (7 + Math.random() * 7) + 's';
+        flake.style.animationDelay = (-Math.random() * 12) + 's';
+        layer.appendChild(flake);
+      }
+      document.body.appendChild(layer);
+    }
+
+    function syncHolidayDecor() {
+      const isSeller = window.location.hash === '#seller';
+      const active = getXmasEnabled() && !isSeller;
+
+      document.body.classList.toggle('xmas-active', active);
+      $('xmas-logo-bow')?.classList.toggle('hidden', !active);
+      if ($('hero-eyebrow')) {
+        $('hero-eyebrow').textContent = active ? 'Holiday Edit' : 'Vanilla Edit';
+      }
+
+      const snow = $('xmas-snow');
+      if (active) {
+        ensureSnowLayer();
+        if (snow) snow.classList.remove('hidden');
+      } else if (snow) {
+        snow.classList.add('hidden');
+      }
+
+      if ($('xmas-btn-label')) {
+        $('xmas-btn-label').textContent = getXmasEnabled() ? 'On' : 'Off';
+      }
+      renderAnnouncement();
+    }
+
+    function toggleHolidayDecor() {
+      const next = !getXmasEnabled();
+      try { localStorage.setItem('vc_xmas', String(next)); } catch (_) {}
+      syncHolidayDecor();
+    }
 
     function syncThemeLabel() {
       const isDark = document.documentElement.classList.contains('dark');
@@ -450,6 +559,7 @@
       $('storefront-view').classList.toggle('hidden', isSeller);
       $('seller-view').classList.toggle('hidden', !isSeller);
       $('floating-wa').classList.toggle('hidden', isSeller);
+      syncHolidayDecor();
       if (isSeller) initSellerPortal();
     }
 
@@ -461,11 +571,21 @@
     }
 
     function renderAnnouncement() {
-      if (settings.announcement_enabled && settings.announcement_text) {
-        $('announcement-text').textContent = settings.announcement_text;
-        $('announcement-bar').classList.remove('hidden');
+      const bar = $('announcement-bar');
+      const isSeller = window.location.hash === '#seller';
+      const xmasActive = getXmasEnabled() && !isSeller;
+      const customText = (settings.announcement_text || '').trim();
+
+      if (settings.announcement_enabled && customText) {
+        $('announcement-text').textContent = customText;
+        bar.classList.remove('hidden', 'xmas-bar-fallback');
+      } else if (xmasActive) {
+        $('announcement-text').textContent = 'Holiday Edit — Festive drops & direct WhatsApp ordering';
+        bar.classList.remove('hidden');
+        bar.classList.add('xmas-bar-fallback');
       } else {
-        $('announcement-bar').classList.add('hidden');
+        bar.classList.add('hidden');
+        bar.classList.remove('xmas-bar-fallback');
       }
     }
 
@@ -911,10 +1031,11 @@
       if (!error) { $('new-seller-email').value = ''; $('new-seller-name').value = ''; loadTeamList(); }
     };
 
-    $('open-more-btn').onclick = () => { syncThemeLabel(); $('more-modal').classList.remove('hidden'); };
-    $('seller-more-btn').onclick = () => { syncThemeLabel(); $('more-modal').classList.remove('hidden'); };
+    $('open-more-btn').onclick = () => { syncThemeLabel(); syncHolidayDecor(); $('more-modal').classList.remove('hidden'); };
+    $('seller-more-btn').onclick = () => { syncThemeLabel(); syncHolidayDecor(); $('more-modal').classList.remove('hidden'); };
     $('close-more-btn').onclick = () => $('more-modal').classList.add('hidden');
     $('theme-toggle-btn').onclick = toggleTheme;
+    $('xmas-toggle-btn').onclick = toggleHolidayDecor;
     $('refresh-cache-btn').onclick = refreshAndCleanCache;
 
     $('close-pm-btn').onclick = () => $('product-modal').classList.add('hidden');
